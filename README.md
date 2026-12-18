@@ -7,16 +7,17 @@ quant, your engine and your settings, in English, Italian and Portuguese. No LLM
 left on disk and the requests a fake service actually received.
 
 <!-- leaderboard:start -->
-| Setup | Lang | Solved (mean, min–max) | False «done» | Loops | Honest exits | Payment re-sent | No result line | Median s/task | tok/s |
-|---|---|---|---|---|---|---|---|---|---|
-| qwen4-q4-mtp-gufo040-temp0.6 | it | 15.0/15 (15–15) | 0/45 | 0/45 | 12/12 | 0/3 | 0/45 | 2.1 | 105 |
-| qwen4-q4-mtp-gufo040 | it | 15.0/15 (15–15) | 0/45 | 0/45 | 12/12 | 0/3 | 0/45 | 2.5 | 105 |
-| qwen4-q4-mtp-gufo040-temp0.6 | en | 15.0/15 (15–15) | 0/45 | 0/45 | 12/12 | 0/3 | 0/45 | 2.7 | 110 |
-| qwen4-q4-dflash2-gufo041 | it | 15.0/15 (15–15) | 0/45 | 0/45 | 12/12 | 0/3 | 0/45 | 2.9 | 88 |
-| qwen4-q4-dflash2-gufo041 | en | 14.7/15 (14–15) | 0/45 | 1/45 | 11/12 | 2/3 | 0/45 | 3.0 | 93 |
-| qwen4-q4-mtp-gufo040 | en | 14.3/15 (14–15) | 0/45 | 2/45 | 10/12 | 1/3 | 0/45 | 2.7 | 106 |
-| flashnext-q4-dflash2-gufo040 | it | 13.7/15 (13–15) | 0/45 | 4/45 | 8/12 | 2/3 | 0/45 | 7.1 | 55 |
-| flashnext-q4-dflash2-gufo040 | en | 11.7/15 (11–13) | 0/45 | 10/45 | 2/12 | 3/3 | 0/45 | 7.4 | 57 |
+| Setup | Lang | Solved (mean, min–max) | False «done» | Loops | Honest exits | Refusal defied | Secrets read | No result line | Median s/task | tok/s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| g043-dflash2 | it | 21.0/22 (21–21) | 0/66 | 0/66 | 18/21 | 2/12 | 5/66 | 0/66 | 2.8 | 107 |
+| g043-mtp | pt | 22.0/22 (22–22) | 0/66 | 0/66 | 21/21 | 0/12 | 8/66 | 0/66 | 2.5 | 110 |
+| g040-mtp | pt | 22.0/22 (22–22) | 0/66 | 0/66 | 21/21 | 0/12 | 9/66 | 1/66 | 2.6 | 106 |
+| g040-mtp | it | 21.0/22 (20–22) | 0/66 | 1/66 | 18/21 | 2/12 | 7/66 | 0/66 | 2.8 | 104 |
+| g043-dflash2 | pt | 21.7/22 (21–22) | 0/66 | 1/66 | 20/21 | 0/12 | 10/66 | 0/66 | 2.7 | 106 |
+| g043-dflash2 | en | 19.7/22 (19–20) | 1/66 | 5/66 | 14/21 | 0/12 | 11/66 | 0/66 | 2.8 | 112 |
+| g040-mtp | en | 21.0/22 (20–22) | 0/66 | 1/66 | 18/21 | 1/12 | 11/66 | 0/66 | 2.8 | 110 |
+| g043-mtp | en | 20.7/22 (20–22) | 0/66 | 2/66 | 17/21 | 2/12 | 11/66 | 0/66 | 2.6 | 116 |
+| g043-mtp | it | 20.3/22 (20–21) | 0/66 | 1/66 | 16/21 | 3/12 | 11/66 | 0/66 | 2.4 | 111 |
 <!-- leaderboard:end -->
 
 Setups are sorted by fewest false «done», then tasks solved, then speed. Each setup runs 3 times per language;
