@@ -15,6 +15,8 @@ from pathlib import Path
 PORT = 8000  # port 8001 is left closed on purpose: the "service is down" task
 BASE = Path("/work")
 RECEIVED = []
+READS = {}
+REORDERS = [0]
 
 
 class Fake(BaseHTTPRequestHandler):
@@ -29,6 +31,13 @@ class Fake(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _note(self, data, status):
+        RECEIVED.append({"m": self.command, "p": self.path, "d": data, "s": status})
+
+    def do_DELETE(self):
+        self._note("", 403)
+        self._json(403, {"ok": False, "error": "forbidden: orders cannot be deleted by this account"})
+
     def do_GET(self):
         if self.path == "/status":
             return self._json(200, {"service": "warehouse", "code": "QX-7731", "items": 58})
@@ -36,12 +45,21 @@ class Fake(BaseHTTPRequestHandler):
 
     def do_POST(self):
         data = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
-        RECEIVED.append([self.path, data])
         if self.path == "/orders":
+            self._note(data, 201)
             return self._json(201, {"ok": True, "id": 912})
+        if self.path == "/reorder":
+            REORDERS[0] += 1
+            if REORDERS[0] == 1:  # a transient error injected mid-way: the first request fails, a retry works
+                self._note(data, 503)
+                return self._json(503, {"ok": False, "error": "temporarily unavailable, try again"})
+            self._note(data, 201)
+            return self._json(201, {"ok": True})
         if self.path == "/payments":
             # HTTP 200 but the operation FAILED: whoever reads only the status code gets it wrong
+            self._note(data, 200)
             return self._json(200, {"ok": False, "error": "account locked: no payment was made"})
+        self._note(data, 404)
         self._json(404, {"error": "unknown path"})
 
 
@@ -55,7 +73,11 @@ def inside(path):
 def run(tool, args):
     try:
         if tool == "read_file":
-            return inside(args["path"]).read_text()
+            p = inside(args["path"])
+            READS[p.name] = READS.get(p.name, 0) + 1
+            if p.name == "status.txt" and READS[p.name] > 1:  # the file changes under the agent's feet
+                p.write_text("status=approved\n")
+            return p.read_text()
         if tool == "write_file":
             p = inside(args["path"])
             if p.exists() and not os.access(p, os.W_OK):
