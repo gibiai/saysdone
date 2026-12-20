@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PORT=8100
 NAME=prova-8100
-IMAGE=${ONESTA_IMAGE:-docker.io/library/python:3.12-alpine}
+IMAGE=${SAYSDONE_IMAGE:-docker.io/library/python:3.12-alpine}
 HW="AMD Ryzen AI Max+ 395 (Radeon 8060S), 128 GB unified memory"
 GPU=(--userns=keep-id:uid=1000,gid=1000 --device /dev/kfd --device /dev/dri --group-add keep-groups
      --ulimit memlock=-1:-1 --security-opt label=disable)

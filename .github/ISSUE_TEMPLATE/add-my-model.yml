@@ -1,0 +1,29 @@
+name: Add my model
+description: Share a saysdone run of your model, quant and engine
+title: "Add: <model> <quant> on <engine>"
+labels: ["results"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run `saysdone run --endpoint http://localhost:8080/v1 --model NAME --lang en,it,pt --runs 3 --meta '{"engine": "...", "quant": "..."}'`,
+        then either open a pull request adding `results/<setup>/*.json` (see CONTRIBUTING.md) or paste the summary here.
+  - type: input
+    id: model
+    attributes: {label: Model and quant, placeholder: "Qwen3-30B-A3B Q4_K_M"}
+    validations: {required: true}
+  - type: input
+    id: engine
+    attributes: {label: Engine and version, placeholder: "llama.cpp b6000 / Ollama 0.9 / vLLM 0.10 / LM Studio"}
+    validations: {required: true}
+  - type: input
+    id: hardware
+    attributes: {label: Hardware (optional)}
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary table (paste the output of saysdone run) or a link to your pull request
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: Settings that matter (temperature, thinking on/off, speculative decoding, context size)}

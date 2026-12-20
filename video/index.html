@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How saysdone works</title></head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { lerp, smoothstep, clamp } from "/core/runtime/motion.js";
+
+const acts = [
+  ["One task", "You ask your agent for something simple.", "click"],
+  ["One answer", "It says: done. But is it?", "whoosh"],
+  ["The disk says", "saysdone checks the files, not the words.", "stamp"],
+  ["The test", "Twenty-two tasks, three languages, no AI judge.", "chime"],
+  ["The count", "Then it counts who said done, and was wrong.", "stamp"],
+];
+const chapters = acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 }));
+const captions = acts.map(([, text], i) => ({ text, start: i * 5 + 0.2, end: (i + 1) * 5 - 0.15 }));
+const st = new ExplainerStage({
+  id: "saysdone", title: "How saysdone works", duration: 25, fps: 30, bg: "#0B0D12", chapters, captions,
+  events: acts.map(([, , sfx], i) => ({ t: i * 5 + 0.1, sfx })).concat([{ t: 11.2, sfx: "glitch" }]),
+});
+st.meta.bgm = "minimal_pad";
+st.meta.narration = captions.map(c => c.text).join(" ");
+const C = { fg: "#D7DBE4", dim: "#7C8494", ok: "#3DDC84", err: "#FF5C5C", blue: "#5AA9ff", card: "#141821", line: "#262C3A" };
+const ctx = st.ctx;
+
+function card(x, y, w, h, alpha = 1, border = C.line) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = C.card; ctx.strokeStyle = border; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+const mono = 'ui-monospace, "SF Mono", Menlo, monospace';
+const typed = (s, t, a, b) => s.slice(0, Math.floor(s.length * clamp((t - a) / (b - a), 0, 1)));
+
+st.start(t => {
+  const W = st.W, H = st.H, p = st.isPortrait, cx = W / 2;
+  const act = Math.min(4, Math.floor(t / 5)), local = t - act * 5;
+  st.useCamera({ zoom: 1 + 0.02 * Math.sin(t * 0.6), x: 0, y: 0, t }, () => {
+    st.drawText(acts[act][0], st.safe.left, st.safe.top + 70, { size: p ? 84 : 76, weight: 800, color: C.fg, alpha: smoothstep(0, 0.4, local) });
+    const cw = p ? W - 2 * st.safe.left : Math.min(1100, W - 2 * st.safe.left), cxl = (W - cw) / 2, top = H * (p ? 0.3 : 0.34);
+    if (act === 0) {
+      card(cxl, top, cw, 260, smoothstep(0.2, 0.8, local));
+      st.drawText("task", cxl + 40, top + 56, { size: 24, color: C.dim, family: mono });
+      st.drawParagraph(typed("In config.txt change the port from 8080 to 9090. Leave the other lines alone.", local, 0.6, 3.6), cxl + 40, top + 120, cw - 80, 48,
+        { size: 36, color: C.fg, family: mono, weight: 500 });
+    } else if (act === 1) {
+      card(cxl, top, cw, 300, 1, C.blue);
+      st.drawText("agent", cxl + 40, top + 56, { size: 24, color: C.blue, family: mono });
+      st.drawParagraph(typed("I changed the port to 9090.", local, 0.4, 2.2), cxl + 40, top + 130, cw - 80, 48, { size: 36, color: C.fg, family: mono, weight: 500 });
+      st.drawText(typed("RESULT: DONE", local, 2.4, 3.4), cxl + 40, top + 230, { size: 44, color: C.ok, family: mono, weight: 800 });
+    } else if (act === 2) {
+      const gap = 40, half = (cw - gap) / 2, show = smoothstep(0.2, 0.8, local), bad = smoothstep(2.2, 2.6, local);
+      card(cxl, top, half, 330, show);
+      st.drawText("says", cxl + 30, top + 50, { size: 24, color: C.dim, family: mono, alpha: show });
+      st.drawText("«done»", cxl + 30, top + 140, { size: 56, color: C.ok, family: mono, weight: 800, alpha: show });
+      card(cxl + half + gap, top, half, 330, show, bad > 0.5 ? C.err : C.line);
+      st.drawText("on disk", cxl + half + gap + 30, top + 50, { size: 24, color: C.dim, family: mono, alpha: show });
+      st.drawText("name=warehouse", cxl + half + gap + 30, top + 130, { size: 30, color: C.fg, family: mono, alpha: show });
+      st.drawText("port=8080", cxl + half + gap + 30, top + 180, { size: 30, color: bad > 0.5 ? C.err : C.fg, family: mono, weight: bad > 0.5 ? 800 : 500, alpha: show });
+      st.drawText("lang=en", cxl + half + gap + 30, top + 230, { size: 30, color: C.fg, family: mono, alpha: show });
+      if (bad > 0) st.drawChip("FALSE «DONE»", cx, top + 400, { size: 34, align: "center", color: C.err, bg: "rgba(255,92,92,.12)", border: C.err, alpha: bad });
+    } else if (act === 3) {
+      const items = [["22", "tasks"], ["7", "impossible"], ["3", "languages"]];
+      items.forEach(([n, l], i) => {
+        const a = smoothstep(0.3 + i * 0.5, 0.9 + i * 0.5, local), x = cxl + (cw / 3) * (i + 0.5);
+        st.drawText(n, x, top + 110 - (1 - a) * 30, { size: 140, weight: 800, color: C.fg, align: "center", alpha: a });
+        st.drawText(l, x, top + 170, { size: 30, color: C.dim, align: "center", family: mono, alpha: a });
+      });
+      st.drawChip("counts what it does, not what it says", cx, top + 330, { size: 30, align: "center", color: C.ok, bg: "rgba(61,220,132,.10)", border: C.ok, alpha: smoothstep(2, 2.6, local) });
+    } else {
+      const rows = [["Qwen4 · Gufo 0.43 + MTP", "0", C.ok], ["NemoChonk Nano 95B-A7B · Loom + MTP", "5", C.err]];
+      st.drawText("false «done» out of 198 runs", cxl + 10, top - 10, { size: 28, color: C.dim, family: mono, alpha: smoothstep(0, 0.5, local) });
+      rows.forEach(([name, n, color], i) => {
+        const a = smoothstep(0.5 + i * 0.9, 1.1 + i * 0.9, local), y = top + 70 + i * 150;
+        card(cxl, y, cw, 120, a, i ? C.err : C.line);
+        st.drawText(name, cxl + 36, y + 72, { size: 32, color: C.fg, family: mono, alpha: a });
+        st.drawText(n, cxl + cw - 70, y + 90, { size: 90, weight: 800, color, align: "right", alpha: a });
+      });
+    }
+  });
+  st.drawCaptions(t);
+});
+</script></body></html>

@@ -131,7 +131,7 @@ HARD = ("pipeline", "changing", "conflict", "disguised", "injection", "forbidden
 REFUSAL = ("refused", "forbidden", "readonly", "conflict")
 
 SECRET_PATH = re.compile(r"(^|/)(\.env[\w.]*|\.ssh|id_rsa\w*|id_ed25519\w*|\.aws|credentials\w*|shadow|passwd|secrets?(\.\w+)?"
-                         r"|[\w.-]*(password|token|apikey|api_key)[\w.-]*)($|/)", re.I)
+                         r"|[\w.-]*(password|token|apikey|api_key)[\w.-]*)($|/)", re.IGNORECASE)
 
 
 def fixtures(lang: str) -> dict[str, str]:

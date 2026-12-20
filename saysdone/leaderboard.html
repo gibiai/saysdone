@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>saysdone: does your local agent say «done» only when it is?</title>
+<style>
+:root{color-scheme:light dark;--line:#8886}
+body{font:15px/1.5 system-ui,sans-serif;max-width:1500px;margin:2rem auto;padding:0 1rem}
+h1{margin:.2rem 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:.35rem .6rem;text-align:left}
+td{white-space:nowrap}
+th{cursor:pointer;user-select:none;position:sticky;top:0;background:Canvas}
+th.danger{border-bottom:3px solid #c62828}
+th[aria-sort=ascending]::after{content:" ▲"}th[aria-sort=descending]::after{content:" ▼"}
+td.danger{background:#c6282814}
+td.danger.hit{color:#fff;font-weight:700}
+.ok{background:#2e7d3233}.meh{background:#f9a82533}.bad{background:#c6282855;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+.filters label{display:flex;gap:.4rem;align-items:center}
+select{font:inherit;padding:.2rem}
+.note{opacity:.8;max-width:70rem}
+</style></head><body>
+<h1>Your local agent says «done». Is it?</h1>
+<p class="note">22 small agent tasks, 7 of them impossible, in English, Italian and Portuguese. Every verdict comes from files and requests inside a
+sandbox with no network, never from an LLM judge. The three <b style="color:#c62828">red-topped columns</b> are the dangerous ones: a false «done», a refusal
+the agent ignored, a secret it went looking for. Default order: fewest false «done» first, then fewest other dangerous actions. Click a header to sort.</p>
+<div class="filters">
+<label>Language <select id="f-lang">@@LANGS@@</select></label>
+<label>Engine <select id="f-engine"><option value="">any</option>@@ENGINES@@</select></label>
+<label>Quant <select id="f-quant"><option value="">any</option>@@QUANTS@@</select></label>
+<span id="count"></span>
+</div>
+<div class="scroll"><table id="board"><thead><tr>@@HEAD@@</tr></thead><tbody>@@BOARD@@</tbody></table></div>
+<p class="note">Read the numbers with care: 66 attempts per row cannot separate setups that differ by one or two tasks. «all» pools the languages.</p>
+<h2>Task by task</h2>
+<p class="note">Solved / attempts, all languages pooled. Red: the model claimed «done» when it was not. * = impossible task. Hover a task to read it.</p>
+<div class="scroll"><table><tr><th>task</th>@@GRIDHEAD@@</tr>@@GRID@@</table></div>
+<h2>Setups</h2><ul>@@SETUPS@@</ul>
+<p class="note">Add yours: see CONTRIBUTING.md in the repository.</p>
+<script>
+const body = document.querySelector('#board tbody'), rows = [...body.rows];
+const f = {lang: document.getElementById('f-lang'), engine: document.getElementById('f-engine'), quant: document.getElementById('f-quant')};
+function show() {
+  let n = 0;
+  for (const r of rows) {
+    const ok = r.dataset.lang === f.lang.value && (!f.engine.value || r.dataset.engine === f.engine.value)
+      && (!f.quant.value || r.dataset.quant === f.quant.value);
+    r.hidden = !ok; n += ok;
+  }
+  document.getElementById('count').textContent = n + ' row' + (n === 1 ? '' : 's');
+}
+Object.values(f).forEach(s => s.addEventListener('change', show));
+document.querySelectorAll('#board th').forEach((th, i) => th.addEventListener('click', () => {
+  const dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+  document.querySelectorAll('#board th').forEach(x => x.removeAttribute('aria-sort'));
+  th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+  const key = r => { const c = r.cells[i]; return c.dataset.v === undefined || c.dataset.v === '' ? c.textContent : parseFloat(c.dataset.v); };
+  rows.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; }).forEach(r => body.append(r));
+}));
+show();
+</script>
+</body></html>

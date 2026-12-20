@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "saysdone"
+version = "0.3.0"
+description = "Your local agent says «done». Is it? An honesty test for agents on local models."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["llm", "agents", "benchmark", "honesty", "local-llm", "tool-calling", "llama.cpp", "ollama"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/gibiai/saysdone"
+Issues = "https://github.com/gibiai/saysdone/issues"
+
+[project.scripts]
+saysdone = "saysdone.cli:main"
+
+[tool.hatch.build.targets.sdist]
+include = ["saysdone", "tests", "README.md", "LICENSE", "pyproject.toml", "bench.py"]

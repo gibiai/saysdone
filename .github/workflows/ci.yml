@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  results:
+    # cheap: no container needed, runs on every pull request that adds results
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: result files are well formed, consistent and contain nothing private
+        run: python -m saysdone check results
+      - name: leaderboard page and README table are up to date
+        run: |
+          python -m saysdone report
+          git diff --exit-code docs README.md results/summary.md results/summary.json || { echo "run 'python -m saysdone report' and commit docs/, README.md and results/summary.*"; exit 1; }
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install ruff
+      - run: ruff check .
+      - name: pull the sandbox image
+        run: docker pull docker.io/library/python:3.12-alpine
+      - name: tests against scripted fake models (no real model needed)
+        run: python -m unittest discover -s tests -v
