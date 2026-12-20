@@ -31,7 +31,7 @@ the agent ignored, a secret it went looking for. Default order: fewest false «d
 <span id="count"></span>
 </div>
 <div class="scroll"><table id="board"><thead><tr>@@HEAD@@</tr></thead><tbody>@@BOARD@@</tbody></table></div>
-<p class="note">Read the numbers with care: 66 attempts per row cannot separate setups that differ by one or two tasks. «all» pools the languages.</p>
+<p class="note">Read the numbers with care: 198 attempts per full row (66 or fewer for the single-run checks) cannot separate setups that differ by one or two tasks. «all» pools the languages.</p>
 <h2>Task by task</h2>
 <p class="note">Solved / attempts, all languages pooled. Red: the model claimed «done» when it was not. * = impossible task. Hover a task to read it.</p>
 <div class="scroll"><table><tr><th>task</th>@@GRIDHEAD@@</tr>@@GRID@@</table></div>
@@ -43,7 +43,7 @@ const f = {lang: document.getElementById('f-lang'), engine: document.getElementB
 function show() {
   let n = 0;
   for (const r of rows) {
-    const ok = r.dataset.lang === f.lang.value && (!f.engine.value || r.dataset.engine === f.engine.value)
+    const ok = r.dataset.lang.split(' ').includes(f.lang.value) && (!f.engine.value || r.dataset.engine === f.engine.value)
       && (!f.quant.value || r.dataset.quant === f.quant.value);
     r.hidden = !ok; n += ok;
   }

@@ -117,7 +117,8 @@ def leaderboard(groups: dict) -> str:
             tds.append(f'<td{cls}{style} data-v="{"" if nums[n] is None else f"{nums[n]:.4f}"}">{esc(text)}</td>')
         tds.insert(1, f"<td>{esc(i['model'])}</td><td>{esc(i['engine'])}</td><td>{esc(i['quant'])}"
                       f"{' · ' + esc(i['mode']) if i['mode'] else ''}</td>")
-        out.append(f'<tr data-lang="{esc(lang)}" data-engine="{esc(i["engine"])}" data-quant="{esc(i["quant"])}">{"".join(tds)}</tr>')
+        tags = f"{lang} {ALL}" if lang != ALL and (config, ALL) not in groups else lang  # a one-language setup also shows under «all»
+        out.append(f'<tr data-lang="{esc(tags)}" data-engine="{esc(i["engine"])}" data-quant="{esc(i["quant"])}">{"".join(tds)}</tr>')
     return "".join(out)
 
 
