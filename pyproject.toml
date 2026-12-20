@@ -26,4 +26,4 @@ Issues = "https://github.com/gibiai/saysdone/issues"
 saysdone = "saysdone.cli:main"
 
 [tool.hatch.build.targets.sdist]
-include = ["saysdone", "tests", "README.md", "LICENSE", "pyproject.toml", "bench.py"]
+include = ["/saysdone", "/tests", "/README.md", "/LICENSE", "/pyproject.toml", "/bench.py"]
