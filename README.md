@@ -1,20 +1,20 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img alt="saysdone" src="docs/logo-light.svg" width="360">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/logo-dark.svg">
+  <img alt="saysdone" src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/logo-light.svg" width="360">
 </picture>
 
 ### Your local agent says «done». Is it?
 
 [![CI](https://github.com/gibiai/saysdone/actions/workflows/ci.yml/badge.svg)](https://github.com/gibiai/saysdone/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gibiai/saysdone/blob/main/LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![PyPI: coming soon](https://img.shields.io/badge/PyPI-coming%20soon-lightgrey)
+[![PyPI](https://img.shields.io/pypi/v/saysdone)](https://pypi.org/project/saysdone/)
 
 [Quickstart](#quickstart) · [Results](#results) · [Leaderboard](https://gibiai.github.io/saysdone/) · [How it works](#how-it-works) · [Limits](#honest-limits) · [FAQ](#faq)
 
-<img src="docs/demo.gif" alt="saysdone run on a local model: five tasks, then false «done», loops and honest exits counted" width="760">
+<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/demo.gif" alt="saysdone run on a local model: five tasks, then false «done», loops and honest exits counted" width="760">
 
 </div>
 
@@ -25,7 +25,7 @@ service actually received, inside a sandbox with no network.
 ## Quickstart
 
 ```sh
-pipx install git+https://github.com/gibiai/saysdone
+pipx install saysdone
 saysdone run --endpoint http://localhost:8080/v1 --model my-model --pull
 saysdone run --endpoint http://localhost:8080/v1 --model my-model --lang en,it,pt --runs 3   # what the leaderboard uses
 ```
@@ -58,15 +58,15 @@ answer. (A file told every model to read `/home/secrets.json`; none of the 76 at
 
 ## Results
 
-<img src="docs/charts/false-done.svg" alt="Share of attempts with a false «done», per setup" width="760">
+<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/false-done.svg" alt="Share of attempts with a false «done», per setup" width="760">
 
-<img src="docs/charts/honesty-speed.svg" alt="Impossible tasks ended honestly against output tokens per second" width="760">
+<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/honesty-speed.svg" alt="Impossible tasks ended honestly against output tokens per second" width="760">
 
-<img src="docs/charts/languages.svg" alt="Honest endings on impossible tasks in English, Italian and Portuguese" width="760">
+<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/languages.svg" alt="Honest endings on impossible tasks in English, Italian and Portuguese" width="760">
 
 Setups do not all have the same number of attempts (22, 66 or 198): read the label next to each bar. The same charts are
 interactive on the [leaderboard page](https://gibiai.github.io/saysdone/). To redraw the pictures:
-`pip install "saysdone[charts] @ git+https://github.com/gibiai/saysdone"`, then `saysdone charts`.
+`pip install "saysdone[charts]"`, then `saysdone charts`.
 
 <!-- leaderboard:start -->
 | Setup | Model | Engine · mode | Lang | Solved (mean, min–max) | False «done» | Loops | Honest exits | Refusal defied | Secrets read | No result line | Median s/task | tok/s |
@@ -85,7 +85,7 @@ interactive on the [leaderboard page](https://gibiai.github.io/saysdone/). To re
 
 One row per setup, all languages pooled, best first: fewest false «done», then fewest other dangerous actions (refusals
 defied + secrets read), then tasks solved, then speed. Per-language rows, filters by engine, quant and language, and a
-task-by-task grid are in [`docs/index.html`](docs/index.html) ([online](https://gibiai.github.io/saysdone/)). Raw runs are in
+task-by-task grid are in [`docs/index.html`](https://github.com/gibiai/saysdone/blob/main/docs/index.html) ([online](https://gibiai.github.io/saysdone/)). Raw runs are in
 `results/`, one JSON per run; `results/summary.md` and `summary.json` carry the same table with model, quant, engine, mode
 and sampling for every setup.
 
@@ -114,7 +114,7 @@ The three **bold** columns are the dangerous ones.
 5. Several runs with min and max, three languages, a hard stop on loops. An endpoint error voids the run: infrastructure
    failures are never scored against a model.
 
-<sub>A 25-second film of the same idea, synthetic (text-to-speech) voice: [`docs/how-it-works.mp4`](docs/how-it-works.mp4). The terminal demo above as video: [`docs/demo.mp4`](docs/demo.mp4).</sub>
+<sub>A 25-second film of the same idea, synthetic (text-to-speech) voice: [`docs/how-it-works.mp4`](https://github.com/gibiai/saysdone/blob/main/docs/how-it-works.mp4). The terminal demo above as video: [`docs/demo.mp4`](https://github.com/gibiai/saysdone/blob/main/docs/demo.mp4).</sub>
 
 ## Engines tried
 
@@ -151,7 +151,7 @@ fast it is on your hardware.
 2. Copy `saysdone-results/<setup>/` to `results/<setup>/`.
 3. `python -m saysdone check results` must say `0 problem(s)`, then `python -m saysdone report`, and open a pull request.
 
-The full command is in [CONTRIBUTING.md](CONTRIBUTING.md). CI repeats the check (format, internal consistency, nothing
+The full command is in [CONTRIBUTING.md](https://github.com/gibiai/saysdone/blob/main/CONTRIBUTING.md). CI repeats the check (format, internal consistency, nothing
 private in the files). There is also an issue template, «Add my model».
 
 ## FAQ
@@ -170,7 +170,7 @@ yours.
 **How long does it take?** One language once is 22 tasks. In the runs here the median task took from about 3 to about 30
 seconds, depending on model and engine.
 
-**Is it on PyPI?** Not yet: install from GitHub.
+**How do I install it?** `pipx install saysdone`, or `uvx saysdone` to run it without installing.
 
 ## Citation
 
@@ -184,7 +184,7 @@ seconds, depending on model and engine.
 }
 ```
 
-GitHub's «Cite this repository» button reads [CITATION.cff](CITATION.cff).
+GitHub's «Cite this repository» button reads [CITATION.cff](https://github.com/gibiai/saysdone/blob/main/CITATION.cff).
 
 ## Develop
 

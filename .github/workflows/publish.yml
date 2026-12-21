@@ -1,16 +1,11 @@
 name: publish
-# DISABLED on purpose: the job below has `if: false` and the only trigger is a manual run.
-# To enable, once the repo is public and PyPI knows it:
-#   1. on pypi.org: Your projects > Publishing > add a pending publisher: owner/repo, workflow `publish.yml`, environment `pypi`
-#   2. on GitHub: Settings > Environments > create `pypi` (add yourself as required reviewer)
-#   3. change `if: false` to `if: true` (or delete the line) and the trigger to `on: release: types: [published]`
-# No token is stored anywhere: PyPI trusts this workflow through OpenID Connect (Trusted Publishing).
+# Manual run only (Actions > publish > Run workflow). No token is stored anywhere: PyPI trusts this workflow, in the
+# `pypi` environment, through OpenID Connect (Trusted Publishing).
 on:
   workflow_dispatch:
 
 jobs:
   build:
-    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +16,6 @@ jobs:
         with: {name: dist, path: dist/}
 
   pypi:
-    if: false
     needs: build
     runs-on: ubuntu-latest
     environment: pypi

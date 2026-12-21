@@ -99,7 +99,7 @@ def write(results: Path, out: Path) -> list:
         import plotly.graph_objects as go
         import plotly.io as pio
     except ImportError:
-        raise SystemExit('the static charts need plotly: pip install "saysdone[charts] @ git+https://github.com/gibiai/saysdone"') from None
+        raise SystemExit('the static charts need plotly: pip install "saysdone[charts]"') from None
     groups = report.load(results)
     if not groups:
         raise SystemExit(f"no results in {results}")
