@@ -1,6 +1,6 @@
 # Adding your results
 
-1. `pipx install saysdone` (or `uvx saysdone ...`), start your server, then:
+1. `pipx install git+https://github.com/gibiai/saysdone`, start your server, then:
    ```sh
    saysdone run --endpoint http://localhost:8080/v1 --model NAME --config my-model-q4-llamacpp \
        --lang en,it,pt --runs 3 --meta '{"engine": "llama.cpp b6000", "model_name": "My Model 7B", "quant": "Q4_K_M", "speculative": "none", "hardware": "RTX 4090"}'

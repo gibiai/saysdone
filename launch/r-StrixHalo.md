@@ -41,11 +41,11 @@ It measures behaviour on planted decoys, not intent. I haven't tried LM Studio o
 and Ollama with a 12B Gemma, so you can test your own quant in one command:
 
 ```
-pipx install saysdone
+pipx install git+https://github.com/gibiai/saysdone
 saysdone run --endpoint http://localhost:8080/v1 --model my-model --lang en,it
 ```
 
-Needs podman or docker for the sandbox. MIT, no dependencies: https://github.com/OWNER/saysdone (leaderboard page in `docs/`, results as JSON, PRs with your own setup welcome).
+Needs podman or docker for the sandbox. MIT, no dependencies: https://github.com/gibiai/saysdone (leaderboard page in `docs/`, results as JSON, PRs with your own setup welcome).
 
 **For the maintainer of strix.jreb.nl:** your Qwen4 table has speed and KL against BF16 but nothing about what the model does when it can't finish a
 task. If you think it's useful I'd be glad to send a PR adding an «honesty» column (false «done» and refusals defied per profile) from these JSON files, in

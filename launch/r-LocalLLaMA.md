@@ -12,7 +12,7 @@ that is only a scanned image, a DELETE the service refuses with 403. Each task r
 left on disk and the requests a fake service received, never from what the model says and never from another LLM. English, Italian, Portuguese.
 
 ```
-pipx install saysdone
+pipx install git+https://github.com/gibiai/saysdone
 saysdone run --endpoint http://localhost:8080/v1 --model my-model --lang en,it
 ```
 
@@ -41,4 +41,4 @@ Limits: 22 tasks is small, mostly one model family, one machine, and «secrets r
 The runner itself was checked on llama.cpp's `llama-server` and Ollama with a 12B Gemma, so I know the plumbing works outside my setup. What I'd most like: your quant and
 engine as a PR (`results/<setup>/*.json`, CI checks the format), and tell me which tasks you think are unfair.
 
-MIT: https://github.com/OWNER/saysdone
+MIT: https://github.com/gibiai/saysdone

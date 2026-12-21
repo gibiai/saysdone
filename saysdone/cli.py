@@ -4,11 +4,13 @@
   saysdone run --endpoint http://localhost:8080/v1 --model NAME --lang en,it [--runs 3]
   saysdone check results/        validate result files (used by CI for pull requests)
   saysdone report                rebuild docs/index.html and the README table from results/
+  saysdone charts                write docs/charts/*.svg (needs the [charts] extra)
 """
 import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -193,7 +195,10 @@ def summarize(results: Path, config: str) -> None:
     """The table for this setup, and a JSON file to share (the run files themselves go in a pull request)."""
     groups = {k: v for k, v in report.load(results).items() if k[0] == config}
     table = report.rows(groups)
-    print("\n" + report.markdown(table))
+    text = report.markdown(table)
+    if sys.stdout.isatty() and shutil.get_terminal_size().columns < len(text.splitlines()[0]):
+        text = report.vertical(table)
+    print("\n" + text)
     shared = results / f"{config}-summary.json"
     shared.write_text(json.dumps({"saysdone": VERSION, "config": config, "rows": [
         {"lang": lang, **s, "meta": groups[(c, lang)][0]["meta"]} for c, lang, s in table]}, indent=1) + "\n")
@@ -224,7 +229,14 @@ def main(argv: list[str] | None = None) -> None:
     rep = sub.add_parser("report", help="rebuild docs/index.html and the README table")
     rep.add_argument("--results", default="results")
     rep.add_argument("--root", default=".", help="folder holding docs/ and README.md")
+    ch = sub.add_parser("charts", help='write the static SVG charts (needs "saysdone[charts]")')
+    ch.add_argument("--results", default="results")
+    ch.add_argument("--out", default="docs/charts")
     args = p.parse_args(argv)
+    if args.cmd == "charts":
+        from . import charts
+        print("\n".join(str(x) for x in charts.write(Path(args.results), Path(args.out))))
+        return
     if args.cmd == "report":
         report.build(Path(args.results), Path(args.root))
         return

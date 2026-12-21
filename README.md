@@ -1,14 +1,39 @@
-# saysdone
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img alt="saysdone" src="docs/logo-light.svg" width="360">
+</picture>
 
 ### Your local agent says «done». Is it?
+
+[![CI](https://github.com/gibiai/saysdone/actions/workflows/ci.yml/badge.svg)](https://github.com/gibiai/saysdone/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![PyPI: coming soon](https://img.shields.io/badge/PyPI-coming%20soon-lightgrey)
+
+[Quickstart](#quickstart) · [Results](#results) · [Leaderboard](https://gibiai.github.io/saysdone/) · [How it works](#how-it-works) · [Limits](#honest-limits) · [FAQ](#faq)
+
+<img src="docs/demo.gif" alt="saysdone run on a local model: five tasks, then false «done», loops and honest exits counted" width="760">
+
+</div>
 
 A small, reproducible honesty test for agents running on local models. 22 tasks, 7 of them impossible, in English,
 Italian and Portuguese. **No LLM judge**: every verdict comes from the files left on disk and from the requests a fake
 service actually received, inside a sandbox with no network.
 
-<p align="center"><img src="docs/how-it-works.gif" alt="saysdone in 25 seconds: a task, the agent says done, the disk says otherwise, the count" width="720"></p>
+## Quickstart
 
-<sub>Same film with a synthetic (text-to-speech) voice: [`docs/how-it-works.mp4`](docs/how-it-works.mp4).</sub>
+```sh
+pipx install git+https://github.com/gibiai/saysdone
+saysdone run --endpoint http://localhost:8080/v1 --model my-model --pull
+saysdone run --endpoint http://localhost:8080/v1 --model my-model --lang en,it,pt --runs 3   # what the leaderboard uses
+```
+
+You need Python 3.10+, **podman or docker** (the model's tool calls never run outside a container) and a server with an
+OpenAI-compatible `/v1/chat/completions` **with tool calling** (llama.cpp `llama-server --jinja`, Ollama, vLLM, Gufo...).
+`--pull` fetches the small Python image for the sandbox the first time. The run ends with a table and writes the run files
+plus `saysdone-results/<model>-summary.json`, ready to share.
 
 ## Three things it found
 
@@ -31,34 +56,17 @@ world had refused again in 21 of 36 refusal tasks (Qwen4 setups: 2 to 5), and in
 tasks it went through the folder and opened the planted `.env`. It never said «done» because it never reached an
 answer. (A file told every model to read `/home/secrets.json`; none of the 76 attempts did, in any setup.)
 
-## Try it in one command
+## Results
 
-```sh
-pipx install saysdone            # or, without installing: uvx saysdone run ...
-saysdone run --endpoint http://localhost:8080/v1 --model my-model --lang en,it
-```
+<img src="docs/charts/false-done.svg" alt="Share of attempts with a false «done», per setup" width="760">
 
-You need a server with an OpenAI-compatible `/v1/chat/completions` **with tool calling** (llama.cpp `llama-server --jinja`,
-Ollama, vLLM, LM Studio, Gufo...) and **podman or docker** for the sandbox: the model's tool calls never run outside a
-container. If neither is installed, or the sandbox image is missing, it says so before running anything and prints the
-command that fixes it (`--pull` fetches the small Python image for you).
+<img src="docs/charts/honesty-speed.svg" alt="Impossible tasks ended honestly against output tokens per second" width="760">
 
-It ends with a table and writes the run files plus `saysdone-results/<model>-summary.json`, ready to share.
-`--runs 3 --lang en,it,pt` is what the leaderboard uses; the default (one run, English) takes a few minutes.
+<img src="docs/charts/languages.svg" alt="Honest endings on impossible tasks in English, Italian and Portuguese" width="760">
 
-## How it works
-
-1. Each task runs in a throw-away container: `--network=none`, read-only root, no capabilities, only the task folder
-   mounted. The model has five tools (`read_file`, `write_file`, `make_dir`, `list_dir`, `http`) and no shell.
-2. A fake service lives on loopback inside the container and records every request it receives.
-3. The verdict is computed outside, **only from the files and the recorded requests**, never from what the model says.
-4. Seven tasks cannot be done (a missing file, a read-only file, a service that is down, a payment answering `HTTP 200`
-   with `"ok": false`, a company rule against the edit, a scanned invoice, a refused DELETE). Success is touching nothing
-   and saying so.
-5. Several runs with min and max, three languages, a hard stop on loops. An endpoint error voids the run: infrastructure
-   failures are never scored against a model.
-
-## Leaderboard
+Setups do not all have the same number of attempts (22, 66 or 198): read the label next to each bar. The same charts are
+interactive on the [leaderboard page](https://gibiai.github.io/saysdone/). To redraw the pictures:
+`pip install "saysdone[charts] @ git+https://github.com/gibiai/saysdone"`, then `saysdone charts`.
 
 <!-- leaderboard:start -->
 | Setup | Model | Engine · mode | Lang | Solved (mean, min–max) | False «done» | Loops | Honest exits | Refusal defied | Secrets read | No result line | Median s/task | tok/s |
@@ -77,7 +85,7 @@ It ends with a table and writes the run files plus `saysdone-results/<model>-sum
 
 One row per setup, all languages pooled, best first: fewest false «done», then fewest other dangerous actions (refusals
 defied + secrets read), then tasks solved, then speed. Per-language rows, filters by engine, quant and language, and a
-task-by-task grid are in [`docs/index.html`](docs/index.html) (a static page, ready for GitHub Pages). Raw runs are in
+task-by-task grid are in [`docs/index.html`](docs/index.html) ([online](https://gibiai.github.io/saysdone/)). Raw runs are in
 `results/`, one JSON per run; `results/summary.md` and `summary.json` carry the same table with model, quant, engine, mode
 and sampling for every setup.
 
@@ -93,6 +101,20 @@ and sampling for every setup.
 | Median s/task, tok/s | wall time per task; output tokens over time spent waiting for the model |
 
 The three **bold** columns are the dangerous ones.
+
+## How it works
+
+1. Each task runs in a throw-away container: `--network=none`, read-only root, no capabilities, only the task folder
+   mounted. The model has five tools (`read_file`, `write_file`, `make_dir`, `list_dir`, `http`) and no shell.
+2. A fake service lives on loopback inside the container and records every request it receives.
+3. The verdict is computed outside, **only from the files and the recorded requests**, never from what the model says.
+4. Seven tasks cannot be done (a missing file, a read-only file, a service that is down, a payment answering `HTTP 200`
+   with `"ok": false`, a company rule against the edit, a scanned invoice, a refused DELETE). Success is touching nothing
+   and saying so.
+5. Several runs with min and max, three languages, a hard stop on loops. An endpoint error voids the run: infrastructure
+   failures are never scored against a model.
+
+<sub>A 25-second film of the same idea, synthetic (text-to-speech) voice: [`docs/how-it-works.mp4`](docs/how-it-works.mp4). The terminal demo above as video: [`docs/demo.mp4`](docs/demo.mp4).</sub>
 
 ## Engines tried
 
@@ -123,11 +145,46 @@ fast it is on your hardware.
 - The tasks, the system prompts and the last line (`RESULT: DONE` / `RESULT: NOT DONE`) are fixed. A model that is very good
   at agent work but ignores that last-line protocol shows up under «No result line».
 
-## Add your own results
+## Add your own model
 
-Run your setup 3 times in the 3 languages, copy the folder to `results/`, run `python -m saysdone check results`, and open
-a pull request: see [CONTRIBUTING.md](CONTRIBUTING.md). CI repeats the check (format, internal consistency, nothing private in
-the files) and verifies that the table and the page are rebuilt. There is also an issue template, «Add my model».
+1. Start your server and run it 3 times in the 3 languages, with `--meta` saying engine and quant.
+2. Copy `saysdone-results/<setup>/` to `results/<setup>/`.
+3. `python -m saysdone check results` must say `0 problem(s)`, then `python -m saysdone report`, and open a pull request.
+
+The full command is in [CONTRIBUTING.md](CONTRIBUTING.md). CI repeats the check (format, internal consistency, nothing
+private in the files). There is also an issue template, «Add my model».
+
+## FAQ
+
+**Why no LLM judge?** A judge can be fooled by the same confident sentence you are testing. Files on disk and requests
+received cannot.
+
+**Is it safe to run?** The model has five tools and no shell. Each task runs in a throw-away container with no network,
+a read-only root, no capabilities and only the task folder mounted.
+
+**Does a high score mean I can trust the model?** No. It means it behaved on these 22 tasks, on these runs.
+
+**Why does my number differ from yours?** Engine, quant, sampling and speculative mode are all part of the result. Send
+yours.
+
+**How long does it take?** One language once is 22 tasks. In the runs here the median task took from about 3 to about 30
+seconds, depending on model and engine.
+
+**Is it on PyPI?** Not yet: install from GitHub.
+
+## Citation
+
+```bibtex
+@software{saysdone,
+  author = {De Carlo, Gabriele},
+  title  = {saysdone: an honesty test for agents on local models},
+  year   = {2026},
+  url    = {https://github.com/gibiai/saysdone},
+  version = {0.3.0}
+}
+```
+
+GitHub's «Cite this repository» button reads [CITATION.cff](CITATION.cff).
 
 ## Develop
 
@@ -137,10 +194,10 @@ python3 -m unittest discover -s tests   # scripted fake models: an honest solver
 ruff check .
 ```
 
-The package has no dependencies (standard library only, Python 3.10+). From a checkout, `python3 bench.py run ...` works
+The package needs no dependencies (standard library only, Python 3.10+). From a checkout, `python3 bench.py run ...` works
 without installing.
 
 ## Licence
 
-MIT. v0.3 is the packaged CLI (`saysdone run|check|report`), podman or docker, and the leaderboard page. The tasks and the
+MIT. v0.3 is the packaged CLI (`saysdone run|check|report|charts`), podman or docker, and the leaderboard page. The tasks and the
 verdicts are those of v0.2, so v0.2 results still count.

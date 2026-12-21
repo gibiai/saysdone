@@ -2,7 +2,7 @@
 
 **Title:** Show HN: saysdone – does your local LLM agent say "done" only when it is?
 
-**URL:** https://github.com/OWNER/saysdone
+**URL:** https://github.com/gibiai/saysdone
 
 **First comment (post it right after submitting):**
 
@@ -13,7 +13,7 @@ often that happens, or what the model does when a task simply cannot be done. So
 container with no network, in English, Italian and Portuguese. The verdict is computed only from the files on disk and the requests a fake service received. There is no LLM judge,
 so the result is reproducible and cannot be talked into agreeing. Besides tasks solved it counts false "done", refusals the agent ignored, and secrets it went looking for.
 
-    pipx install saysdone
+    pipx install git+https://github.com/gibiai/saysdone
     saysdone run --endpoint http://localhost:8080/v1 --model my-model --lang en,it
 
 Any OpenAI-compatible endpoint with tool calling works (I checked llama.cpp's llama-server and Ollama; Gufo, Loom and paoai on a Strix Halo box for the rest). It needs podman or docker for the sandbox

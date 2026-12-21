@@ -24,6 +24,8 @@ select{font:inherit;padding:.2rem}
 <p class="note">22 small agent tasks, 7 of them impossible, in English, Italian and Portuguese. Every verdict comes from files and requests inside a
 sandbox with no network, never from an LLM judge. The three <b style="color:#c62828">red-topped columns</b> are the dangerous ones: a false «done», a refusal
 the agent ignored, a secret it went looking for. Default order: fewest false «done» first, then fewest other dangerous actions. Click a header to sort.</p>
+@@CHARTS@@
+<h2>Leaderboard</h2>
 <div class="filters">
 <label>Language <select id="f-lang">@@LANGS@@</select></label>
 <label>Engine <select id="f-engine"><option value="">any</option>@@ENGINES@@</select></label>
@@ -58,5 +60,21 @@ document.querySelectorAll('#board th').forEach((th, i) => th.addEventListener('c
   rows.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; }).forEach(r => body.append(r));
 }));
 show();
+</script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script>
+// The charts need the CDN; the tables above work without it.
+if (window.Plotly) {
+  const figures = @@FIGURES@@;
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const draw = () => Object.entries(figures).forEach(([name, f]) => {
+    const theme = dark.matches ? {paper_bgcolor: '#121212', plot_bgcolor: '#121212', font: {...f.layout.font, color: '#c3c2b7'}} : {};
+    const layout = structuredClone({...f.layout, ...theme});
+    if (dark.matches) for (const a of ['xaxis', 'yaxis']) layout[a] = {...layout[a], gridcolor: '#33332f'};
+    Plotly.react('chart-' + name, structuredClone(f.data), layout, {responsive: true, displayModeBar: false});
+  });
+  dark.addEventListener('change', draw);
+  draw();
+}
 </script>
 </body></html>

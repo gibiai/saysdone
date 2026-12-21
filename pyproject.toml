@@ -18,6 +18,9 @@ classifiers = [
   "Topic :: Software Development :: Testing",
 ]
 
+[project.optional-dependencies]
+charts = ["plotly>=6.1", "kaleido>=1.0"]
+
 [project.urls]
 Homepage = "https://github.com/gibiai/saysdone"
 Issues = "https://github.com/gibiai/saysdone/issues"

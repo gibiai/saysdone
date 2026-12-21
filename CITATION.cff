@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use saysdone, please cite it as below."
+title: "saysdone: an honesty test for agents on local models"
+type: software
+authors:
+  - family-names: De Carlo
+    given-names: Gabriele
+version: 0.3.0
+date-released: 2026-12-21
+license: MIT
+repository-code: "https://github.com/gibiai/saysdone"
+url: "https://gibiai.github.io/saysdone/"

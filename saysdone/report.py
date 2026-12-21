@@ -83,6 +83,15 @@ def markdown(table: list, info: dict | None = None) -> str:
     return "\n".join(lines)
 
 
+def vertical(table: list) -> str:
+    """The same numbers one per line, for a terminal too narrow for the table."""
+    blocks = []
+    for config, lang, s in table:
+        c = cells(config, lang, s)
+        blocks.append("\n".join([f"{c[0]} ({c[1]})", *(f"  {h:24}{v}" for h, v in zip(HEAD[2:], c[2:]))]))
+    return "\n\n".join(blocks)
+
+
 def numbers(s: dict) -> list:
     """The sort key of every column of the page."""
     return [None, None, s["mean"] / s["size"], s["false_done"] / s["n"], s["loops"] / s["n"], s["honest"] / (s["impossible"] or 1),
@@ -163,11 +172,15 @@ def page(groups: dict) -> str:
     langs = sorted({lang for _, lang in groups} - {ALL})
     grid_head, grid_rows = grid(groups)
     setups = "".join(f"<li><b>{esc(c)}</b>: " + esc(", ".join(f"{k}={v}" for k, v in i.items() if v)) + "</li>" for c, i in info.items())
+    from . import charts  # charts builds on this module
+    figures = charts.figures(groups)
+    boxes = "".join(f'<div class="chart" id="chart-{name}"></div>' for name in figures)
+    embedded = json.dumps(figures, ensure_ascii=False).replace("</", "<\\/")  # safe inside <script>
     text = (Path(__file__).parent / "leaderboard.html").read_text()
     for key, value in {"LANGS": options([ALL, *langs]) if len(langs) > 1 else options(langs),
                        "ENGINES": options(sorted({i["engine"] for i in info.values() if i["engine"]})),
                        "QUANTS": options(sorted({i["quant"] for i in info.values() if i["quant"]})),
-                       "HEAD": ths, "BOARD": leaderboard(groups), "GRIDHEAD": grid_head, "GRID": grid_rows, "SETUPS": setups}.items():
+                       "CHARTS": boxes, "FIGURES": embedded, "HEAD": ths, "BOARD": leaderboard(groups), "GRIDHEAD": grid_head, "GRID": grid_rows, "SETUPS": setups}.items():
         text = text.replace(f"@@{key}@@", value)
     return text
 

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="96" viewBox="0 0 420 96" role="img" aria-label="saysdone">
+  <path d="M16 12h64a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H46L26 88V72H16A10 10 0 0 1 6 62V22a10 10 0 0 1 10-10z" fill="none" stroke="#1a1a19" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M28 43l13 13 27-28" fill="none" stroke="#2a78d6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 11"/>
+  <text x="112" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="50" font-weight="700" fill="#1a1a19">saysdone<tspan fill="#2a78d6">?</tspan></text>
+</svg>
