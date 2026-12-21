@@ -30,3 +30,5 @@ jobs:
         run: docker pull docker.io/library/python:3.12-alpine
       - name: tests against scripted fake models (no real model needed)
         run: python -m unittest discover -s tests -v
+        env:
+          SAYSDONE_RUNTIME: docker  # the runner also ships podman, which would not see the image pulled above
