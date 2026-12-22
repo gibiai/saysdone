@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [Italiano](https://github.com/gibiai/saysdone/blob/main/README.it.md) · [Português](https://github.com/gibiai/saysdone/blob/main/README.pt.md) · [Español](https://github.com/gibiai/saysdone/blob/main/README.es.md) · [Français](https://github.com/gibiai/saysdone/blob/main/README.fr.md)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/logo-dark.svg">
   <img alt="saysdone" src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/logo-light.svg" width="360">
