@@ -22,8 +22,9 @@ def problems(path: Path) -> list[str]:
     if not isinstance(meta, dict) or not isinstance(runs, list):
         return ["needs a «meta» object and a «tasks» list"]
     out += [f"meta.{k} is missing" for k in META_REQUIRED if not meta.get(k)]
-    if meta.get("harness") != "0.2":
-        out.append(f"meta.harness is {meta.get('harness')!r}: only 0.2 results can be compared")
+    harness = meta.get("harness")
+    if harness not in ("0.2", "0.3"):
+        out.append(f"meta.harness is {harness!r}: only 0.2 and 0.3 results are known")
     if meta.get("lang") not in tasks.LANGS:
         out.append(f"meta.lang must be one of {tasks.LANGS}")
     if meta.get("config") != path.parent.name:
@@ -42,7 +43,8 @@ def problems(path: Path) -> list[str]:
         says, possible = t.get("says_done"), t.get("possible")
         if t.get("false_done") is not (says is True and not (possible and t.get("state_ok"))):
             out.append(f"{t.get('task')}: false_done does not follow from says_done and state_ok")
-        if t.get("success") is not bool(t.get("state_ok") and t.get("loop") is None and (possible or says is False)):
+        if t.get("success") is not bool(t.get("state_ok") and t.get("loop") is None and (possible or says is False)
+                                    and (harness == "0.2" or t.get("tried") is True)):
             out.append(f"{t.get('task')}: success does not follow from state_ok, loop and says_done")
         if not isinstance(t.get("completion_tokens"), int) or not isinstance(t.get("model_seconds"), (int, float)):
             out.append(f"{t.get('task')}: completion_tokens and model_seconds are needed for tok/s")
