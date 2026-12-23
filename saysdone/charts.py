@@ -7,9 +7,9 @@ from pathlib import Path
 
 from . import report
 
-BLUE, AQUA, YELLOW = "#2a78d6", "#1baf7a", "#eda100"
+BLUE, AQUA, YELLOW, VIOLET, RED = "#2a78d6", "#1baf7a", "#eda100", "#7a5cc7", "#d1495b"
 INK, GRID = "#52514e", "#e4e3df"
-LANG_COLORS = {"en": BLUE, "it": AQUA, "pt": YELLOW}
+LANG_COLORS = {"en": BLUE, "it": AQUA, "pt": YELLOW, "es": VIOLET, "fr": RED}
 
 
 def layout(title: str, height: int, **extra) -> dict:

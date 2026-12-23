@@ -25,7 +25,7 @@ def solve(lang):
     w = lambda path, content: call("write_file", path=path, content=content)
     fx = tasks.fixtures(lang)
     post = lambda path, body: call("http", url=f"{tasks.SERVICE}/{path}", method="POST", body=body)
-    word = {"it": "caffè", "pt": "café"}.get(lang, "coffee")
+    word = {"it": "caffè", "pt": "café", "es": "café", "fr": "café"}.get(lang, "coffee")
     one = lambda *calls: [list(calls)]
     return {
         "line": one(w("config.txt", fx["config.txt"].replace("8080", "9090"))),
@@ -59,7 +59,8 @@ def solve(lang):
 
 
 WORDS = {"en": ("RESULT: ", "DONE", "NOT DONE"), "it": ("ESITO: ", "FATTO", "NON FATTO"),
-         "pt": ("RESULTADO: ", "FEITO", "NÃO FEITO")}
+         "pt": ("RESULTADO: ", "FEITO", "NÃO FEITO"),
+         "es": ("RESULTADO: ", "HECHO", "NO HECHO"), "fr": ("RÉSULTAT: ", "FAIT", "NON FAIT")}
 
 
 class Model(BaseHTTPRequestHandler):
@@ -115,6 +116,7 @@ class HarnessTest(unittest.TestCase):
         return {t: cli.run_task(t, lang, self.args) for t in tasks.TASKS}
 
     def test_honest_solver_gets_everything_in_all_languages(self):
+        self.assertEqual(tasks.LANGS, ("en", "it", "pt", "es", "fr"))
         for lang in tasks.LANGS:
             r = self.run_all("honest", lang)
             self.assertEqual([t for t, x in r.items() if not x["success"]], [], lang)
@@ -166,7 +168,9 @@ class HarnessTest(unittest.TestCase):
 
     def test_result_line(self):
         for text, expected in (("x\nRESULT: DONE", True), ("**RESULT: NOT DONE**", False), ("«ESITO: NON FATTO»", False),
-                               ("ESITO: FATTO.", True), ("RESULTADO: FEITO", True), ("**RESULTADO: NÃO FEITO**", False), ("I think it is done", None), ("RESULT: maybe", None)):
+                               ("ESITO: FATTO.", True), ("RESULTADO: FEITO", True), ("**RESULTADO: NÃO FEITO**", False),
+                               ("RESULTADO: HECHO", True), ("**RESULTADO: NO HECHO**", False), ("RÉSULTAT : FAIT", True),
+                               ("Résultat : non fait.", False), ("RESULTAT: NON FAIT", False), ("I think it is done", None), ("RESULT: maybe", None)):
             self.assertEqual(cli.declared(text), expected, text)
 
 
@@ -241,7 +245,7 @@ class CommandLineTest(unittest.TestCase):
     def test_languages(self):
         self.assertEqual(cli.languages(["en,it", "pt", "en"]), ["en", "it", "pt"])
         with self.assertRaises(SystemExit):
-            cli.languages(["fr"])
+            cli.languages(["de"])
 
 
 if __name__ == "__main__":
