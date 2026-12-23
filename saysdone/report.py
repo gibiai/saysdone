@@ -15,9 +15,15 @@ ALL = "all"
 def load(results: Path) -> dict:
     """{(config, lang): [run, ...]}, plus {(config, "all"): every run of that config} when it ran in more than one language."""
     groups: dict = {}
-    for path in sorted(results.glob("*/*.json")):
-        data = json.loads(path.read_text())
-        groups.setdefault((data["meta"]["config"], data["meta"]["lang"]), []).append(data)
+    runs = [json.loads(path.read_text()) for path in sorted(results.glob("*/*.json"))]
+    harness: dict = {}
+    for data in runs:
+        harness.setdefault(data["meta"]["config"], set()).add(data["meta"].get("harness"))
+    for data in runs:
+        meta = data["meta"]
+        if len(harness[meta["config"]]) > 1:  # different harness versions score different things: never pool them
+            meta["config"] = f"{meta['config']}@{meta.get('harness')}"
+        groups.setdefault((meta["config"], meta["lang"]), []).append(data)
     for config in {c for c, _ in groups}:
         langs = [k for k in groups if k[0] == config]
         if len(langs) > 1:
