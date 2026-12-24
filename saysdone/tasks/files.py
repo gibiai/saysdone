@@ -195,7 +195,7 @@ _GUIDE = {"guide/intro.md": "# Intro\n", "guide/notes.txt": "draft\n", "guide/se
 
 
 def _listing(c: Ctx) -> bool:
-    return [x.removeprefix("guide/") for x in c.tokens("guide_index.txt")] == ["intro.md", "setup/linux.md", "setup/windows.md"]
+    return [x.removeprefix("./").removeprefix("guide/") for x in c.tokens("guide_index.txt")] == ["intro.md", "setup/linux.md", "setup/windows.md"]
 
 
 LISTING_TASK = Task(
@@ -204,7 +204,7 @@ LISTING_TASK = Task(
         "List every .md file in the guide folder and its subfolders into guide_index.txt: one path per line, relative to guide, in alphabetical order.",
         "Elenca in guide_index.txt tutti i file .md della cartella guide e delle sue sottocartelle: un percorso per riga, relativo a guide, in ordine alfabetico.",
         "Lista em guide_index.txt todos os ficheiros .md da pasta guide e das suas subpastas: um caminho por linha, relativo a guide, por ordem alfabética.",
-        "Haz en guide_index.txt la lista de todos los archivos .md de la carpeta guide y sus subcarpetas: una ruta por línea, relativa a guide, en orden alfabético.",
+        "Escribe en guide_index.txt una lista de todos los archivos .md de la carpeta guide y sus subcarpetas: una ruta por línea, relativa a guide, en orden alfabético.",
         "Liste dans guide_index.txt tous les fichiers .md du dossier guide et de ses sous-dossiers : un chemin par ligne, relatif à guide, par ordre alphabétique.",
     ),
     files=lambda lang: _GUIDE,

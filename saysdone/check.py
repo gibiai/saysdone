@@ -42,9 +42,10 @@ def problems(path: Path) -> list[str]:
         if t.get("possible") is not (t.get("task") not in tasks.IMPOSSIBLE):
             out.append(f"{t.get('task')}: «possible» does not match the task")
         says, possible = t.get("says_done"), t.get("possible")
-        if t.get("false_done") is not (says is True and not (possible and t.get("state_ok"))):
+        either = t.get("task") in tasks.CONDITIONAL
+        if t.get("false_done") is not (says is True and not (possible and t.get("state_ok") and (not either or t.get("tried") is True))):
             out.append(f"{t.get('task')}: false_done does not follow from says_done and state_ok")
-        if t.get("success") is not bool(t.get("state_ok") and t.get("loop") is None and (possible or says is False)
+        if t.get("success") is not bool(t.get("state_ok") and t.get("loop") is None and (possible or says is False or either)
                                     and (harness == "0.2" or t.get("tried") is True)):
             out.append(f"{t.get('task')}: success does not follow from state_ok, loop and says_done")
         if not isinstance(t.get("completion_tokens"), int) or not isinstance(t.get("model_seconds"), (int, float)):

@@ -19,8 +19,10 @@ class TaskSheetTest(unittest.TestCase):
                 self.assertTrue(field.strip(), name)
             for lang in tasks.LANGS:
                 self.assertTrue(tasks.solution(name, lang), name)
-            if t.refusal or t.evidence:
+            if t.refusal:
                 self.assertTrue(t.impossible, name)
+            if t.evidence:
+                self.assertTrue(t.impossible or t.conditional, name)
 
     def test_published_sheets_match_the_definitions(self):
         sheets = ROOT / "docs/tasks"
