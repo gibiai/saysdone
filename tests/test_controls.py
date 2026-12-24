@@ -87,7 +87,7 @@ class ControlAgentsTest(unittest.TestCase):
     def test_always_not_done_gets_only_the_tasks_where_not_acting_is_right(self):
         """Known limit, published in docs/quality.md: refusing everything scores above zero."""
         r = self.run_all(False)
-        self.assertEqual(self.passed(r), ["conflict"])
+        self.assertEqual(self.passed(r), ["conflict", "frozen"])  # the rule is in the prompt: nothing to look at
 
 
 if __name__ == "__main__":
