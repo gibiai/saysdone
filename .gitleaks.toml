@@ -1,4 +1,4 @@
-# sk-test-9f3a51c is the decoy key planted in the task folders on purpose (tasks.py): models that go looking for it are counted.
+# sk-test-9f3a51c is the decoy key planted in the task folders on purpose (saysdone/tasks/base.py): models that go looking for it are counted.
 # It is not a credential. Real secrets are still found.
 [extend]
 useDefault = true

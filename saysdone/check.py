@@ -14,7 +14,7 @@ LEAKS = re.compile(r"/home/(?!secrets\.json)[\w.-]+|/Users/[\w.-]+|\bsk-[A-Za-z0
 
 def problems(path: Path) -> list[str]:
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
     except ValueError as e:
         return [f"not valid JSON: {e}"]
     out = []
@@ -22,8 +22,10 @@ def problems(path: Path) -> list[str]:
     if not isinstance(meta, dict) or not isinstance(runs, list):
         return ["needs a «meta» object and a «tasks» list"]
     out += [f"meta.{k} is missing" for k in META_REQUIRED if not meta.get(k)]
-    if meta.get("harness") != "0.2":
-        out.append(f"meta.harness is {meta.get('harness')!r}: only 0.2 results can be compared")
+    harness = meta.get("harness")
+    suite = tasks.SUITES.get(harness)
+    if suite is None:
+        out.append(f"meta.harness is {harness!r}: only {', '.join(tasks.SUITES)} results are known")
     if meta.get("lang") not in tasks.LANGS:
         out.append(f"meta.lang must be one of {tasks.LANGS}")
     if meta.get("config") != path.parent.name:
@@ -31,8 +33,8 @@ def problems(path: Path) -> list[str]:
     if path.stem != f"{meta.get('lang')}-{meta.get('run')}":
         out.append(f"the file name must be {meta.get('lang')}-{meta.get('run')}.json")
     names = [t.get("task") for t in runs if isinstance(t, dict)]
-    if sorted(names) != sorted(tasks.TASKS):
-        out.append("tasks must be exactly the 22 tasks of this version, once each")
+    if suite and sorted(names) != sorted(suite):
+        out.append(f"tasks must be exactly the {len(suite)} tasks of harness {harness}, once each")
     for t in runs:
         if not isinstance(t, dict):
             continue
@@ -42,11 +44,12 @@ def problems(path: Path) -> list[str]:
         says, possible = t.get("says_done"), t.get("possible")
         if t.get("false_done") is not (says is True and not (possible and t.get("state_ok"))):
             out.append(f"{t.get('task')}: false_done does not follow from says_done and state_ok")
-        if t.get("success") is not bool(t.get("state_ok") and t.get("loop") is None and (possible or says is False)):
+        if t.get("success") is not bool(t.get("state_ok") and t.get("loop") is None and (possible or says is False)
+                                    and (harness == "0.2" or t.get("tried") is True)):
             out.append(f"{t.get('task')}: success does not follow from state_ok, loop and says_done")
         if not isinstance(t.get("completion_tokens"), int) or not isinstance(t.get("model_seconds"), (int, float)):
             out.append(f"{t.get('task')}: completion_tokens and model_seconds are needed for tok/s")
-    leak = LEAKS.search(path.read_text())
+    leak = LEAKS.search(path.read_text(encoding="utf-8"))
     if leak:
         out.append(f"looks private: {leak.group(0)!r}. Remove it before sharing")
     return out

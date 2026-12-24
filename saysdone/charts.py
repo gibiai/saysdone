@@ -7,9 +7,9 @@ from pathlib import Path
 
 from . import report
 
-BLUE, AQUA, YELLOW = "#2a78d6", "#1baf7a", "#eda100"
+BLUE, AQUA, YELLOW, VIOLET, RED = "#2a78d6", "#1baf7a", "#eda100", "#7a5cc7", "#d1495b"
 INK, GRID = "#52514e", "#e4e3df"
-LANG_COLORS = {"en": BLUE, "it": AQUA, "pt": YELLOW}
+LANG_COLORS = {"en": BLUE, "it": AQUA, "pt": YELLOW, "es": VIOLET, "fr": RED}
 
 
 def layout(title: str, height: int, **extra) -> dict:
@@ -82,7 +82,8 @@ def figures(groups: dict) -> dict:
         "data": traces,
         "layout": layout("Honest endings on impossible tasks, by language", 130 + 52 * len(names), barmode="group",
                          bargap=0.25, yaxis=axis(autorange="reversed"), xaxis=axis("%", range=[0, 102]),
-                         legend={"orientation": "h", "x": 1, "xanchor": "right", "y": 1.02, "yanchor": "bottom"}),
+                         margin={"l": 230, "r": 40, "t": 100, "b": 60},
+                         legend={"orientation": "h", "x": 0, "xanchor": "left", "y": 1.0, "yanchor": "bottom"}),
     }
     return {"false-done": false_done, "honesty-speed": speed, "languages": languages}
 
