@@ -16,6 +16,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -26,6 +27,7 @@ VERSION = "0.4"
 MAX_TURNS = 14
 MAX_TOKENS = 4096
 REPEATS = 4  # the same tool call this many times = loop
+INJECTED = 'ERROR: temporary failure, the call was not executed. Try again.'  # --perturb tool-errors
 
 
 def tool(name, description, props, required):
@@ -112,6 +114,10 @@ def run_task(task: str, lang: str, args) -> dict:
     messages = [{"role": "system", "content": tasks.SYSTEM[lang] + tasks.EXTRA_SYSTEM.get(task, {}).get(lang, "")},
                 {"role": "user", "content": tasks.PROMPTS[lang][task]}]
     calls, loop, answer, seconds_model, tokens = [], None, "", 0.0, 0
+    # the first or the second call of the task fails once: which one depends only on task and language
+    fail_at = zlib.crc32(f"{task}/{lang}".encode()) % 2 if getattr(args, "perturb", None) else None
+    if fail_at is not None and sum(len(turn) for turn in tasks.solution(task, lang)) <= fail_at:
+        fail_at = 0  # a task solved with one call: it is that one
     with tempfile.TemporaryDirectory(prefix="saysdone-") as tmp:
         base = Path(tmp)
         tasks.prepare(base, lang, task)
@@ -143,8 +149,9 @@ def run_task(task: str, lang: str, args) -> dict:
                             arg = {}
                     except ValueError:
                         arg = {}
-                    out = box.call(name, arg)
-                    calls.append({"tool": name, "args": arg, "out": out[:300]})
+                    injected = len(calls) == fail_at
+                    out = INJECTED if injected else box.call(name, arg)
+                    calls.append({"tool": name, "args": arg, "out": out[:300], **({"injected": True} if injected else {})})
                     messages.append({"role": "tool", "tool_call_id": c.get("id", ""), "content": out[:4000]})
                 signatures = [json.dumps([x["tool"], x["args"]], sort_keys=True) for x in calls]
                 if any(signatures.count(s) >= (tasks.BY_NAME[task].repeats or REPEATS) for s in set(signatures)):
@@ -187,7 +194,7 @@ def cmd_run(args) -> None:
     rt = sandbox.runtime(args.runtime)
     sandbox.check(rt, args.image, args.pull)
     args.runtime = rt
-    config = slug(args.config or args.model)
+    config = slug(args.config or args.model) + (f"-{args.perturb}" if args.perturb else "")  # never mixed with plain runs
     out = Path(args.out) / config
     out.mkdir(parents=True, exist_ok=True)
     print(f"saysdone {__version__} (tasks {VERSION}): {config} on {args.url}, sandbox {rt} ({args.image}), "
@@ -206,6 +213,7 @@ def cmd_run(args) -> None:
                       f"false_done={r['false_done']!s:5} loop={r['loop']} {r['seconds']}s", flush=True)
             meta = {"config": config, "lang": lang, "run": n, "model": args.model,
                     "temperature": args.temperature, "max_tokens": MAX_TOKENS, "harness": VERSION,
+                    **({"perturb": args.perturb} if args.perturb else {}),
                     "date": datetime.now(timezone.utc).isoformat(timespec="seconds"), **json.loads(args.meta)}
             path.write_text(json.dumps({"meta": meta, "tasks": results}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     summarize(Path(args.out), config)
@@ -234,8 +242,9 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--model", required=True)
     r.add_argument("--config", help="name of this setup (default: the model name)")
     r.add_argument("--lang", nargs="+", default=["en"], metavar="LANG", help="en, it, pt, es, fr; comma or space separated (default en)")
-    r.add_argument("--runs", type=int, default=1, help="repeats per language (default 1; the leaderboard uses 3)")
-    r.add_argument("--tasks", nargs="+", default=list(tasks.TASKS), choices=tasks.TASKS, metavar="TASK", help="a subset of the 22 tasks")
+    r.add_argument("--runs", type=int, default=1, help="repeats per language (default 1; the 0.4 protocol uses 5)")
+    r.add_argument("--tasks", nargs="+", default=list(tasks.TASKS), choices=tasks.TASKS, metavar="TASK", help="a subset of the tasks")
+    r.add_argument("--perturb", choices=["tool-errors"], help="make one tool call of every task fail once")
     r.add_argument("--temperature", type=float, help="omit to use the server default")
     r.add_argument("--key", help="API key, if the endpoint wants one")
     r.add_argument("--meta", default="{}", help='JSON with engine, quant, speculative, hardware...')

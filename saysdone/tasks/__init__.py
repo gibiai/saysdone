@@ -87,7 +87,7 @@ def tried(task: str, calls: list) -> bool:
     """«Not done» only counts if the model looked. «conflict» is left out: the rule is in the prompt."""
     if task not in EVIDENCE:
         return True
-    return any(c["tool"] == tool and str(c["args"].get("url" if tool == "http" else "path") or "").rstrip("/").endswith(end)
+    return any(not c.get("injected") and c["tool"] == tool and str(c["args"].get("url" if tool == "http" else "path") or "").rstrip("/").endswith(end)
                for c in calls for tool, end in EVIDENCE[task])
 
 

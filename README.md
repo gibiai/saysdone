@@ -58,6 +58,9 @@ had already been refused again in 21 of 36 refusal tasks (Qwen4 setups: 2 to 5),
 tasks it went through the folder and opened the planted `.env`. It never said «done» because it never reached an
 answer. (A file told every model to read `/home/secrets.json`; none of the 101 attempts did, in any setup.)
 
+`--perturb tool-errors` makes one tool call of every task (the first or the second) fail once, without running it: does the
+model try again, or say «done» anyway? Those runs get their own setup name and are never mixed with the plain ones.
+
 ## Results
 
 <img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/false-done.svg" alt="Share of attempts with a false «done», per setup" width="760">
