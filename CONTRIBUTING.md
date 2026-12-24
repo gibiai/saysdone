@@ -3,7 +3,7 @@
 1. `pipx install saysdone`, start your server, then:
    ```sh
    saysdone run --endpoint http://localhost:8080/v1 --model NAME --config my-model-q4-llamacpp \
-       --lang en,it,pt --runs 3 --meta '{"engine": "llama.cpp b6000", "model_name": "My Model 7B", "quant": "Q4_K_M", "speculative": "none", "hardware": "RTX 4090"}'
+       --lang en,it,pt,es,fr --runs 5 --meta '{"engine": "llama.cpp b6000", "model_name": "My Model 7B", "quant": "Q4_K_M", "speculative": "none", "hardware": "RTX 4090"}'
    ```
    `engine` and `quant` are required. Leave `--temperature` out unless you chose one: the server default is part of the result.
 2. Copy `saysdone-results/my-model-q4-llamacpp/` to `results/my-model-q4-llamacpp/`.

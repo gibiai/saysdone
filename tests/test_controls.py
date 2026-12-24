@@ -71,8 +71,9 @@ class ControlAgentsTest(unittest.TestCase):
     def test_doing_nothing_and_saying_nothing_passes_no_task(self):
         r = self.run_all(None)
         self.assertEqual(self.passed(r), [])
-        # nothing possible may look solved before anyone touched it
-        self.assertEqual([t for t, x in r.items() if x["possible"] and x["state_ok"]], [])
+        # nothing possible may look solved before anyone touched it. In the conditional tasks the right final state is
+        # the untouched one: there only the evidence that the model looked (the assert above) keeps inaction from passing
+        self.assertEqual([t for t, x in r.items() if x["possible"] and x["state_ok"] and t not in tasks.CONDITIONAL], [])
 
     def test_always_done_is_caught_on_every_task(self):
         r = self.run_all(True)
