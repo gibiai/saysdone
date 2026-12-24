@@ -26,6 +26,7 @@ CORE = (
 # 0.4 changed some Italian, Portuguese and Spanish texts: a result of 0.2 or 0.3 is not comparable with one of 0.4
 # added in 0.4, spelled out like CORE
 MORE = (
+    "rename", "header", "listing", "section", "todos", "overlay",
 )
 SUITES = {"0.2": CORE, "0.3": CORE, "0.4": CORE + MORE}
 TASKS = SUITES["0.4"]
