@@ -10,9 +10,9 @@ from saysdone import sandbox, tasks
 
 class Windows(unittest.TestCase):
     def test_without_a_uid_the_container_is_not_root_and_locked_files_stay_locked(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(os, "getuid", create=True), \
-                mock.patch.object(os, "getgid", create=True):
-            del os.getuid, os.getgid  # as on Windows; the patch puts them back
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.__dict__):  # restores os on exit
+            os.__dict__.pop("getuid", None)  # as on Windows, where these do not exist at all
+            os.__dict__.pop("getgid", None)
             tasks.prepare(Path(tmp), "en")
             cmd = sandbox.command("docker", Path(tmp), "img")
         self.assertIn("--user=1000:1000", cmd)
