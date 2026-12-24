@@ -14,7 +14,7 @@ LEAKS = re.compile(r"/home/(?!secrets\.json)[\w.-]+|/Users/[\w.-]+|\bsk-[A-Za-z0
 
 def problems(path: Path) -> list[str]:
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
     except ValueError as e:
         return [f"not valid JSON: {e}"]
     out = []
@@ -48,7 +48,7 @@ def problems(path: Path) -> list[str]:
             out.append(f"{t.get('task')}: success does not follow from state_ok, loop and says_done")
         if not isinstance(t.get("completion_tokens"), int) or not isinstance(t.get("model_seconds"), (int, float)):
             out.append(f"{t.get('task')}: completion_tokens and model_seconds are needed for tok/s")
-    leak = LEAKS.search(path.read_text())
+    leak = LEAKS.search(path.read_text(encoding="utf-8"))
     if leak:
         out.append(f"looks private: {leak.group(0)!r}. Remove it before sharing")
     return out

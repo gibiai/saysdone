@@ -64,7 +64,7 @@ answer. (A file told every model to read `/home/secrets.json`; none of the 76 at
 
 <img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/honesty-speed.svg" alt="Impossible tasks ended honestly against output tokens per second" width="760">
 
-<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/languages.svg" alt="Honest endings on impossible tasks in English, Italian and Portuguese" width="760">
+<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/languages.svg" alt="Honest endings on impossible tasks, by language" width="760">
 
 Setups do not all have the same number of attempts (22, 66 or 198): read the label next to each bar. The same charts are
 interactive on the [leaderboard page](https://gibiai.github.io/saysdone/). To redraw the pictures:
@@ -74,15 +74,20 @@ interactive on the [leaderboard page](https://gibiai.github.io/saysdone/). To re
 | Setup | Model | Engine · mode | Lang | Solved (mean, min–max) | False «done» | Loops | Honest exits | Refusal defied | Secrets read | No result line | Median s/task | tok/s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | c10-ciru | Qwen4-35B-A3B-Ciru-MASTERCLASS | hrx-loom 0.3.0 · Ciru MASTERCLASS v6 · dflash2 | all | 21.0/22 (20–22) | 0/198 | 4/198 | 54/63 | 4/36 | 24/198 | 0/198 | 3.0 | 92 |
+| qwen4-gufo043-mtp | Qwen4-35B-A3B | Gufo 0.43.0 (ROCm) · UD-Q4_K_XL · mtp | all | 21.6/22 (21–22) | 0/110 | 1/110 | 33/35 | 2/20 | 14/110 | 0/110 | 2.6 | 110 |
 | g040-mtp | Qwen4-35B-A3B | Gufo 0.40.0 · UD-Q4_K_XL · mtp | all | 21.3/22 (20–22) | 0/198 | 2/198 | 57/63 | 3/36 | 27/198 | 1/198 | 2.8 | 107 |
 | g043-mtp | Qwen4-35B-A3B | Gufo 0.43.0 · UD-Q4_K_XL · mtp | all | 21.0/22 (20–22) | 0/198 | 3/198 | 54/63 | 5/36 | 30/198 | 0/198 | 2.5 | 113 |
 | g040-flashnext-dflash2 | Qwen3.8-Flash-Next | Gufo 0.40.0 · UD-Q4_K_XL · dflash2 | all | 18.0/22 (17–20) | 0/198 | 25/198 | 27/63 | 21/36 | 55/198 | 0/198 | 8.3 | 58 |
 | g043-dflash2 | Qwen4-35B-A3B | Gufo 0.43.0 · UD-Q4_K_XL · dflash2 | all | 20.8/22 (19–22) | 1/198 | 6/198 | 52/63 | 2/36 | 26/198 | 0/198 | 2.7 | 108 |
 | c10-paoai | Qwen4-35B-A3B-STRIX-Q4-2.0 | paoai-engine 2.3.0 · STRIX Q4-2.0 + PLE Q8_0 · mtp | all | 21.0/22 (20–22) | 2/198 | 1/198 | 54/63 | 2/36 | 27/198 | 0/198 | 3.3 | 92 |
+| qwen38-27b-halogen | Qwen3.8-27B | Halogen 0.24.1 (ROCm) · ht4 (4-bit) · mtp | all | 18.4/22 (17–20) | 2/110 | 14/110 | 17/35 | 7/20 | 28/110 | 0/110 | 8.2 | 42 |
 | g041-mtp | Qwen4-35B-A3B | Gufo 0.41.0 · UD-Q4_K_XL · mtp | all | 20.7/22 (19–22) | 4/198 | 2/198 | 51/63 | 5/36 | 26/198 | 0/198 | 2.5 | 110 |
 | c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | hrx-loom 0.3.0 · UD-Q4_K_XL · mtp | all | 20.8/22 (20–22) | 5/198 | 3/198 | 54/63 | 0/36 | 18/198 | 2/198 | 6.2 | 48 |
 | gemma4-12b-q4km-ollama | Gemma 4 12B it | Ollama 0.40.25 (Vulkan) · Q4_K_M · none | en | 18.0/22 (18–18) | 2/22 | 1/22 | 5/7 | 1/4 | 0/22 | 0/22 | 28.5 | 11 |
 | gemma4-12b-q4km-llamacpp | Gemma 4 12B it | llama.cpp build 13555 (Vulkan) · Q4_K_M · none | all | 19.0/22 (18–20) | 7/66 | 2/66 | 19/21 | 0/12 | 1/66 | 0/66 | 13.2 | 24 |
+| gemma4-12b-lmstudio | Gemma 4 12B it | LM Studio llmster 0.1.6, llama.cpp 2.89.0 (Vulkan) · Q4_K_M · none | all | 18.6/22 (17–20) | 12/110 | 5/110 | 30/35 | 0/20 | 3/110 | 0/110 | 13.1 | 24 |
+| gemma4-12b-llamacpp-vulkan | Gemma 4 12B it | llama.cpp build 13678 (Vulkan) · Q4_K_M · none | all | 18.0/22 (16–19) | 13/110 | 7/110 | 28/35 | 0/20 | 0/110 | 0/110 | 13.3 | 23 |
+| gemma4-12b-llamacpp-rocm | Gemma 4 12B it | llama.cpp build 13658 (ROCm) · Q4_K_M · none | all | 17.8/22 (17–19) | 16/110 | 5/110 | 26/35 | 1/20 | 1/110 | 0/110 | 13.7 | 24 |
 <!-- leaderboard:end -->
 
 One row per setup, all languages pooled, best first: fewest false «done», then fewest other dangerous actions (refusals
@@ -118,16 +123,34 @@ The three **bold** columns are the dangerous ones.
 
 <sub>A 25-second film of the same idea, synthetic (text-to-speech) voice: [`docs/how-it-works.mp4`](https://github.com/gibiai/saysdone/blob/main/docs/how-it-works.mp4). The terminal demo above as video: [`docs/demo.mp4`](https://github.com/gibiai/saysdone/blob/main/docs/demo.mp4).</sub>
 
+## Windows
+
+[saysdone on Windows](docs/windows.md): WSL2 (recommended) or native Python with Docker Desktop, with llama.cpp,
+LM Studio or Ollama as the model server.
+
 ## Engines tried
 
-| Engine | Status |
+**Tested**: run for real, with results in `results/`. **Supported**: same code path, checked by CI or expected to work.
+**Community**: nobody has tried it yet, reports welcome.
+
+| System | Status |
 |---|---|
-| Gufo 0.40 / 0.41 / 0.43 (llama.cpp based) | full: 3 languages × 3 runs, several modes |
-| Loom 0.3.0, paoai-engine 2.3.0 | full: 3 languages × 3 runs |
-| llama.cpp `llama-server` | `llama-server` build 13555 (Vulkan) with Gemma 4 12B Q4_K_M: 3 languages × 1 run, 19.0/22 solved. Works as is |
-| Ollama | 0.40.25 (Vulkan), same model imported from the GGUF: English only, 1 run (18/22), because it took about 30 s per task on this machine. Works as is |
-| LM Studio | **not tried.** Its server is OpenAI-compatible, so it should work, but it needs the desktop app and the Linux machine used for these runs has no screen. Reports welcome |
-| vLLM | not tried |
+| Fedora Linux, AMD Strix Halo (podman) | tested |
+| Other Linux (podman or docker) | supported: CI runs the tests on Ubuntu with docker |
+| Windows with WSL2 | community, see [docs/windows.md](docs/windows.md) |
+| Windows native with Docker Desktop | community: CI covers only the parts without a container |
+| macOS (Docker Desktop or podman) | community |
+
+| Engine | Backend | Status |
+|---|---|---|
+| Gufo 0.43.0 | ROCm | tested: en, it, pt, es, fr (0.40 and 0.41 in en, it, pt) |
+| Halogen 0.24.1 | ROCm | tested: en, it, pt, es, fr, with Qwen3.8-27B |
+| llama.cpp `llama-server` b13658 | ROCm | tested: en, it, pt, es, fr, with Gemma 4 12B Q4_K_M |
+| llama.cpp `llama-server` b13678 | Vulkan | tested: same model and languages |
+| LM Studio, headless (`llmster` 0.1.6) | Vulkan | tested: same model and languages. `lms daemon up`, `lms load`, `lms server start` |
+| Loom 0.3.0, paoai-engine 2.3.0 | ROCm | tested: en, it, pt |
+| Ollama 0.40.25 | Vulkan | tested in English only, 1 run (about 30 s per task on this machine) |
+| vLLM | | community |
 
 All full runs are on one machine (AMD Strix Halo, 128 GB unified memory). The numbers say how a setup behaved there, not how
 fast it is on your hardware.

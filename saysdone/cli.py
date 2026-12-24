@@ -206,7 +206,7 @@ def cmd_run(args) -> None:
             meta = {"config": config, "lang": lang, "run": n, "model": args.model,
                     "temperature": args.temperature, "max_tokens": MAX_TOKENS, "harness": VERSION,
                     "date": datetime.now(timezone.utc).isoformat(timespec="seconds"), **json.loads(args.meta)}
-            path.write_text(json.dumps({"meta": meta, "tasks": results}, indent=1, ensure_ascii=False) + "\n")
+            path.write_text(json.dumps({"meta": meta, "tasks": results}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     summarize(Path(args.out), config)
 
 

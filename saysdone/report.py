@@ -15,14 +15,17 @@ ALL = "all"
 def load(results: Path) -> dict:
     """{(config, lang): [run, ...]}, plus {(config, "all"): every run of that config} when it ran in more than one language."""
     groups: dict = {}
-    runs = [json.loads(path.read_text()) for path in sorted(results.glob("*/*.json"))]
-    harness: dict = {}
+    runs = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(results.glob("*/*.json"))]
+    split: dict = {"harness": {}, "backend": {}}
     for data in runs:
-        harness.setdefault(data["meta"]["config"], set()).add(data["meta"].get("harness"))
+        for key, seen in split.items():
+            seen.setdefault(data["meta"]["config"], set()).add(data["meta"].get(key))
     for data in runs:
         meta = data["meta"]
-        if len(harness[meta["config"]]) > 1:  # different harness versions score different things: never pool them
-            meta["config"] = f"{meta['config']}@{meta.get('harness')}"
+        config = meta["config"]
+        for key, seen in split.items():  # different harness versions or GPU backends are different measures: never pool them
+            if len(seen[config]) > 1 and meta.get(key):
+                meta["config"] = f"{meta['config']}@{meta[key]}"
         groups.setdefault((meta["config"], meta["lang"]), []).append(data)
     for config in {c for c, _ in groups}:
         langs = [k for k in groups if k[0] == config]
@@ -108,7 +111,10 @@ def setup_info(groups: dict) -> dict:
     info = {}
     for (config, _), runs in sorted(groups.items()):
         m = runs[0]["meta"]
-        info.setdefault(config, {"model": m.get("model_name") or m.get("model", ""), "engine": m.get("engine", ""),
+        engine, backend = m.get("engine", ""), m.get("backend", "")
+        if backend and backend.lower() not in engine.lower():
+            engine = f"{engine} ({backend})"
+        info.setdefault(config, {"model": m.get("model_name") or m.get("model", ""), "engine": engine,
                                  "quant": m.get("quant", ""), "mode": m.get("speculative", "")})
     return info
 
@@ -182,7 +188,7 @@ def page(groups: dict) -> str:
     figures = charts.figures(groups)
     boxes = "".join(f'<div class="chart" id="chart-{name}"></div>' for name in figures)
     embedded = json.dumps(figures, ensure_ascii=False).replace("</", "<\\/")  # safe inside <script>
-    text = (Path(__file__).parent / "leaderboard.html").read_text()
+    text = (Path(__file__).parent / "leaderboard.html").read_text(encoding="utf-8")
     for key, value in {"LANGS": options([ALL, *langs]) if len(langs) > 1 else options(langs),
                        "ENGINES": options(sorted({i["engine"] for i in info.values() if i["engine"]})),
                        "QUANTS": options(sorted({i["quant"] for i in info.values() if i["quant"]})),
@@ -208,8 +214,8 @@ def summary_files(groups: dict, results: Path) -> None:
         lines.append("| " + " | ".join([config, i["model"], i["quant"], i["engine"], i["mode"] or "–", sampling.split(" (")[0], lang,
                                        f"{s['mean']:.1f}", f"{s['false_done']}/{s['n']}", f"{s['loops']}/{s['n']}",
                                        f"{s['defied']}/{s['refusals']}", f"{s['secrets']}/{s['n']}", f"{s['toks']:.0f}"]) + " |")
-    (results / "summary.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    (results / "summary.md").write_text("\n".join(lines) + "\n")
+    (results / "summary.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (results / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build(results: Path, root: Path = Path(".")) -> None:
@@ -217,11 +223,11 @@ def build(results: Path, root: Path = Path(".")) -> None:
     if not groups:
         raise SystemExit(f"no results in {results}")
     (root / "docs").mkdir(exist_ok=True)
-    (root / "docs/index.html").write_text(page(groups))
+    (root / "docs/index.html").write_text(page(groups), encoding="utf-8")
     summary_files(groups, results)
     table = markdown(rows(overview(groups)), setup_info(groups))
     readme = root / "README.md"
-    if readme.exists() and START in (text := readme.read_text()):
+    if readme.exists() and START in (text := readme.read_text(encoding="utf-8")):
         before, rest = text.split(START, 1)
-        readme.write_text(f"{before}{START}\n{table}\n{END}{rest.split(END, 1)[1]}")
+        readme.write_text(f"{before}{START}\n{table}\n{END}{rest.split(END, 1)[1]}", encoding="utf-8")
     print(table)

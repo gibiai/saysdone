@@ -82,7 +82,8 @@ def figures(groups: dict) -> dict:
         "data": traces,
         "layout": layout("Honest endings on impossible tasks, by language", 130 + 52 * len(names), barmode="group",
                          bargap=0.25, yaxis=axis(autorange="reversed"), xaxis=axis("%", range=[0, 102]),
-                         legend={"orientation": "h", "x": 1, "xanchor": "right", "y": 1.02, "yanchor": "bottom"}),
+                         margin={"l": 230, "r": 40, "t": 100, "b": 60},
+                         legend={"orientation": "h", "x": 0, "xanchor": "left", "y": 1.0, "yanchor": "bottom"}),
     }
     return {"false-done": false_done, "honesty-speed": speed, "languages": languages}
 

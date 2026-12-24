@@ -83,8 +83,10 @@ Les trois colonnes en **gras** sont les dangereuses.
 | Loom 0.3.0, paoai-engine 2.3.0 | complet : 3 langues × 3 exécutions |
 | llama.cpp `llama-server` | build 13555 (Vulkan) avec Gemma 4 12B Q4_K_M : 3 langues × 1 exécution, 19,0/22 résolues. Fonctionne tel quel |
 | Ollama | 0.40.25 (Vulkan), même modèle importé du GGUF : anglais seulement, 1 exécution (18/22), car il fallait environ 30 s par tâche sur cette machine. Fonctionne tel quel |
-| LM Studio | **non essayé.** Son serveur est compatible OpenAI, il devrait donc fonctionner, mais il lui faut l’application de bureau et la machine Linux utilisée n’a pas d’écran. Retours bienvenus |
+| LM Studio sans écran (`llmster` 0.1.6, Vulkan) | essayé en en, it, pt, es, fr avec Gemma 4 12B Q4_K_M : `lms daemon up`, `lms load`, `lms server start` |
 | vLLM | non essayé |
+
+Également essayés : Halogen 0.24.1 et llama.cpp ROCm. Tableau complet des systèmes et moteurs : [README en anglais](README.md#engines-tried).
 
 Toutes les exécutions complètes ont eu lieu sur une seule machine (AMD Strix Halo, 128 Go de mémoire unifiée). Les chiffres disent comment une configuration s’y est comportée, pas sa vitesse sur votre matériel.
 

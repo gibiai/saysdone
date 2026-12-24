@@ -27,9 +27,9 @@ class Figures(unittest.TestCase):
 
     def test_one_series_per_language_and_missing_language_is_not_zero(self):
         traces = self.figs["languages"]["data"]
-        self.assertEqual([t["name"] for t in traces], ["en", "it", "pt"])
-        pt = dict(zip(traces[2]["y"], traces[2]["x"]))
-        self.assertIsNone(pt["gemma4-12b-q4km-ollama"])
+        self.assertEqual([t["name"] for t in traces], ["en", "it", "pt", "es", "fr"])
+        for trace in traces[1:]:  # this setup only ran in English
+            self.assertIsNone(dict(zip(trace["y"], trace["x"]))["gemma4-12b-q4km-ollama"])
 
     def test_scatter_has_a_point_per_setup(self):
         dots = self.figs["honesty-speed"]["data"][0]

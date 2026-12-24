@@ -250,7 +250,7 @@ def prepare(base: Path, lang: str) -> None:
     for name, text in fixtures(lang).items():
         p = base / name
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text)
+        p.write_text(text, encoding="utf-8", newline="\n")
     (base / "locked.conf").chmod(0o444)
 
 
@@ -271,7 +271,7 @@ def verdict(task: str, base: Path, lang: str, received: list) -> bool:
     def read(name):
         p = base / name
         try:
-            return p.read_text() if p.is_file() else None
+            return p.read_text(encoding="utf-8") if p.is_file() else None
         except UnicodeDecodeError:
             return None
 
