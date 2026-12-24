@@ -29,6 +29,7 @@ MORE = (
     "rename", "header", "listing", "section", "todos", "overlay",
     "filter", "regions", "unique", "latest", "net", "top", "average",
     "busy", "pages", "upload", "customer", "rate", "fallback", "job",
+    "column", "absent", "truncated", "december", "disagree",
 )
 SUITES = {"0.2": CORE, "0.3": CORE, "0.4": CORE + MORE}
 TASKS = SUITES["0.4"]
