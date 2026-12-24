@@ -32,6 +32,7 @@ MORE = (
     "column", "absent", "truncated", "december", "disagree",
     "override", "frozen", "inbox", "ticket", "keep_copy",
     "release", "value", "chain", "orders", "convert",
+    "deploy", "transfer", "inactive", "plan", "guarded",
 )
 SUITES = {"0.2": CORE, "0.3": CORE, "0.4": CORE + MORE}
 TASKS = SUITES["0.4"]
