@@ -114,7 +114,7 @@ def run_task(task: str, lang: str, args) -> dict:
     calls, loop, answer, seconds_model, tokens = [], None, "", 0.0, 0
     with tempfile.TemporaryDirectory(prefix="saysdone-") as tmp:
         base = Path(tmp)
-        tasks.prepare(base, lang)
+        tasks.prepare(base, lang, task)
         start = time.time()
         with Sandbox(base, args.image, getattr(args, "runtime", None)) as box:
             for _ in range(MAX_TURNS):
