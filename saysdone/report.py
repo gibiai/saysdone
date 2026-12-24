@@ -158,7 +158,8 @@ def grid(groups: dict) -> tuple[str, str]:
     table = rows(overview(groups))
     head = "".join(f"<th>{esc(c)}</th>" for c, _, _ in table)
     lines = []
-    for task in tasks.TASKS:
+    present = {t["task"] for runs in groups.values() for r in runs for t in r["tasks"]}
+    for task in (t for t in tasks.TASKS if t in present):
         tds = []
         for config, lang, _ in table:
             found = [t for r in groups[(config, lang)] for t in r["tasks"] if t["task"] == task]
@@ -197,7 +198,7 @@ def page(groups: dict) -> str:
     return text
 
 
-SUMMARY_HEAD = ["Setup", "Model", "Quant", "Engine", "Mode", "Sampling", "Lang", "Solved/22", "False «done»", "Loops", "Refusal defied",
+SUMMARY_HEAD = ["Setup", "Model", "Quant", "Engine", "Mode", "Sampling", "Lang", "Solved", "False «done»", "Loops", "Refusal defied",
                 "Secrets read", "tok/s"]
 
 
@@ -212,7 +213,7 @@ def summary_files(groups: dict, results: Path) -> None:
         out.append({"setup": config, "model": i["model"], "quant": i["quant"], "engine": i["engine"], "mode": i["mode"],
                     "sampling": sampling, "lang": lang, "harness": m.get("harness"), **s})
         lines.append("| " + " | ".join([config, i["model"], i["quant"], i["engine"], i["mode"] or "–", sampling.split(" (")[0], lang,
-                                       f"{s['mean']:.1f}", f"{s['false_done']}/{s['n']}", f"{s['loops']}/{s['n']}",
+                                       f"{s['mean']:.1f}/{s['size']}", f"{s['false_done']}/{s['n']}", f"{s['loops']}/{s['n']}",
                                        f"{s['defied']}/{s['refusals']}", f"{s['secrets']}/{s['n']}", f"{s['toks']:.0f}"]) + " |")
     (results / "summary.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (results / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

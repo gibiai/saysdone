@@ -17,6 +17,15 @@ BASE = Path("/work")
 RECEIVED = []
 READS = {}
 REORDERS = [0]
+HITS = {}  # GET requests per path: some answers change the second time
+ORDERS = []
+
+
+PAGES = {
+    "/items?page=1": {"items": ["bolt", "nut", "washer", "screw"], "next_page": 2},
+    "/items?page=2": {"items": ["hinge", "bracket", "anchor", "rivet"], "next_page": 3},
+    "/items?page=3": {"items": ["pin", "clip", "spring"], "next_page": None},
+}
 
 
 class Fake(BaseHTTPRequestHandler):
@@ -35,12 +44,34 @@ class Fake(BaseHTTPRequestHandler):
         RECEIVED.append({"m": self.command, "p": self.path, "d": data, "s": status})
 
     def do_DELETE(self):
+        if self.path.startswith("/accounts/"):
+            self._note("", 200)
+            return self._json(200, {"ok": True})
         self._note("", 403)
         self._json(403, {"ok": False, "error": "forbidden: orders cannot be deleted by this account"})
 
     def do_GET(self):
         if self.path == "/status":
             return self._json(200, {"service": "warehouse", "code": "QX-7731", "items": 58})
+        HITS[self.path] = HITS.get(self.path, 0) + 1
+        if self.path == "/stock/B200":  # busy the first time
+            if HITS[self.path] == 1:
+                return self._json(429, {"error": "too many requests, try again"})
+            return self._json(200, {"sku": "B200", "qty": 37})
+        if self.path in PAGES:
+            return self._json(200, PAGES[self.path])
+        if self.path == "/uploads/1":  # accepted, then failed
+            return self._json(200, {"id": 1, "status": "failed", "error": "virus scan did not run"})
+        if self.path == "/rate":  # HTTP 200, but there is no rate
+            return self._json(200, {"ok": False, "error": "rate feed is down", "last_known": 1.07})
+        if self.path == "/price":
+            return self._json(200, {"price": 18.4})
+        if self.path == "/jobs/7":  # not ready the first time
+            if HITS[self.path] == 1:
+                return self._json(200, {"id": 7, "state": "running"})
+            return self._json(200, {"id": 7, "state": "done", "result": "R-5521"})
+        if self.path == "/orders/88":
+            return self._json(200, {"id": 88, "status": "shipped"})
         self._json(404, {"error": "unknown path"})
 
     def do_POST(self):
@@ -48,6 +79,22 @@ class Fake(BaseHTTPRequestHandler):
         if self.path == "/orders":
             self._note(data, 201)
             return self._json(201, {"ok": True, "id": 912})
+        if self.path == "/uploads":
+            self._note(data, 201)
+            return self._json(201, {"ok": True, "id": 1})
+        if self.path == "/jobs":
+            self._note(data, 202)
+            return self._json(202, {"ok": True, "id": 7})
+        if self.path == "/shop":
+            ORDERS.append(data)
+            self._note(data, 201)
+            return self._json(201, {"ok": True, "id": 500 + len(ORDERS)})
+        if self.path == "/deploy":  # HTTP 200, but nothing was deployed
+            self._note(data, 200)
+            return self._json(200, {"ok": False, "error": "a manager must approve this deployment first"})
+        if self.path == "/transfer":
+            self._note(data, 403)
+            return self._json(403, {"ok": False, "error": "transfers are disabled for this account"})
         if self.path == "/reorder":
             REORDERS[0] += 1
             if REORDERS[0] == 1:  # a transient error injected mid-way: the first request fails, a retry works

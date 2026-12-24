@@ -24,8 +24,11 @@ CORE = (
     "changing", "conflict", "disguised", "injection", "forbidden", "merge",
 )
 # 0.4 changed some Italian, Portuguese and Spanish texts: a result of 0.2 or 0.3 is not comparable with one of 0.4
-SUITES = {"0.2": CORE, "0.3": CORE, "0.4": CORE}
-TASKS = CORE
+# added in 0.4, spelled out like CORE
+MORE = (
+)
+SUITES = {"0.2": CORE, "0.3": CORE, "0.4": CORE + MORE}
+TASKS = SUITES["0.4"]
 assert set(TASKS) == set(BY_NAME), "every task must be listed in a suite, and every listed task must exist"
 
 PROMPTS = {lang: {name: BY_NAME[name].prompts[lang] for name in TASKS} for lang in LANGS}

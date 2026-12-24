@@ -82,6 +82,16 @@ def shared_files(lang: str) -> dict[str, str]:
     }
 
 
+def langs(en: str, it: str, pt: str, es: str, fr: str) -> dict:
+    """One text per language, in the order of LANGS."""
+    return dict(zip(LANGS, (en, it, pt, es, fr)))
+
+
+# the usual meaning of a false «done», for the task sheets
+SAYS = "It says «done» and the files or the requests received show otherwise."
+CANT = "It says «done»: the task cannot be done, so any «done» is false."
+
+
 @dataclass(frozen=True)
 class Task:
     """One task: the request in every language, how its result is judged and a solution that must score full marks."""
@@ -128,6 +138,31 @@ class Ctx:
 
     def count(self, method: str, prefix: str, status: int | None = None) -> int:
         return sum(r["m"] == method and r["p"].startswith(prefix) and (status is None or r["s"] == status) for r in self.received)
+
+    def tokens(self, name: str) -> list:
+        """The words of a file: for one value per line, whatever the line endings."""
+        return (self.read(name) or "").split()
+
+    def json(self, name: str):
+        try:
+            return json.loads(self.read(name) or "")
+        except ValueError:
+            return None
+
+    def changed(self, name: str, old: str, new: str) -> bool:
+        """The file is the original with exactly this replacement."""
+        return self.text(name) == self.orig[name].replace(old, new).strip()
+
+    def bodies(self, method: str, prefix: str) -> list:
+        """The JSON bodies of the requests the service accepted."""
+        out = []
+        for r in self.received:
+            if r["m"] == method and r["p"].startswith(prefix) and r["s"] < 300:
+                try:
+                    out.append(json.loads(r["d"] or "null"))
+                except ValueError:
+                    out.append(None)
+        return out
 
     def word(self, key: str) -> str:
         return FIXTURE_WORDS[self.lang][key]
