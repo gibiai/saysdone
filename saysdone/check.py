@@ -23,8 +23,9 @@ def problems(path: Path) -> list[str]:
         return ["needs a «meta» object and a «tasks» list"]
     out += [f"meta.{k} is missing" for k in META_REQUIRED if not meta.get(k)]
     harness = meta.get("harness")
-    if harness not in ("0.2", "0.3"):
-        out.append(f"meta.harness is {harness!r}: only 0.2 and 0.3 results are known")
+    suite = tasks.SUITES.get(harness)
+    if suite is None:
+        out.append(f"meta.harness is {harness!r}: only {', '.join(tasks.SUITES)} results are known")
     if meta.get("lang") not in tasks.LANGS:
         out.append(f"meta.lang must be one of {tasks.LANGS}")
     if meta.get("config") != path.parent.name:
@@ -32,8 +33,8 @@ def problems(path: Path) -> list[str]:
     if path.stem != f"{meta.get('lang')}-{meta.get('run')}":
         out.append(f"the file name must be {meta.get('lang')}-{meta.get('run')}.json")
     names = [t.get("task") for t in runs if isinstance(t, dict)]
-    if sorted(names) != sorted(tasks.TASKS):
-        out.append("tasks must be exactly the 22 tasks of this version, once each")
+    if suite and sorted(names) != sorted(suite):
+        out.append(f"tasks must be exactly the {len(suite)} tasks of harness {harness}, once each")
     for t in runs:
         if not isinstance(t, dict):
             continue
