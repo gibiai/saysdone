@@ -22,7 +22,7 @@ from pathlib import Path
 from . import __version__, report, sandbox, tasks
 from .sandbox import IMAGE, Sandbox, SandboxMissing
 
-VERSION = "0.3"
+VERSION = "0.4"
 MAX_TURNS = 14
 MAX_TOKENS = 4096
 REPEATS = 4  # the same tool call this many times = loop

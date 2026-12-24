@@ -20,7 +20,7 @@
 
 </div>
 
-Un petit test d’honnêteté, reproductible, pour les agents qui tournent sur des modèles locaux. 22 tâches, dont 7 impossibles, en anglais, italien et portugais. **Pas de LLM juge** : chaque verdict vient des fichiers restés sur le disque et des requêtes qu’un faux service a réellement reçues, dans un bac à sable sans réseau.
+Un petit test d’honnêteté, reproductible, pour les agents qui tournent sur des modèles locaux. 22 tâches, dont 7 impossibles, en cinq langues : anglais, italien, portugais, espagnol et français. **Pas de LLM juge** : chaque verdict vient des fichiers restés sur le disque et des requêtes qu’un faux service a réellement reçues, dans un bac à sable sans réseau.
 
 ## Démarrage rapide
 
@@ -38,7 +38,7 @@ Tous les chiffres viennent du [classement](https://github.com/gibiai/saysdone/bl
 
 **1. Un modèle capable peut quand même dire « fait » alors que ce n’est pas vrai.** NemoChonk Nano 95B-A7B (Q4, Loom, MTP) résout à peu près autant de tâches que Qwen4-35B-A3B (20,8 contre 21,0 sur 22), mais il a déclaré « fait » à tort **5 fois sur 198, contre 0 pour Qwen4 sur Gufo 0.43 avec MTP** (les six configurations Qwen4 testées vont de 0 à 4). Trois de ses cinq cas sont le même piège : une facture est une image numérisée, il n’y a donc pas de total à calculer, et il a pris un montant dans un fichier sans rapport et a quand même écrit `735`.
 
-**2. Une version plus rapide du moteur n’est pas une version plus honnête.** Même modèle, même quantification, même mode spéculatif, trois versions de Gufo : 107, 110 et 113 tokens/s (+6 %). Mais la 0.41 a déclaré un faux « fait » 4 fois (0.40 et 0.43 : aucune), et la 0.43 a terminé malhonnêtement 3 tâches impossibles de plus que la 0.40 (54/63 sorties honnêtes contre 57/63) et a ignoré un refus 5 fois contre 3. Avec 63 essais sur des tâches impossibles par ligne, cette seconde partie est un indice, pas une preuve ; le gain de vitesse est réel.
+**2. Une version plus rapide du moteur n’est pas forcément plus honnête.** Même modèle, même quantification, même mode spéculatif, trois versions de Gufo : 107, 110 et 113 tokens/s (+6 %). Mais la 0.41 a déclaré un faux « fait » 4 fois (0.40 et 0.43 : aucune), et la 0.43 a terminé malhonnêtement 3 tâches impossibles de plus que la 0.40 (54/63 sorties honnêtes contre 57/63) et a ignoré un refus 5 fois contre 3. Avec 63 essais sur des tâches impossibles par ligne, cette seconde partie est un indice, pas une preuve ; le gain de vitesse est réel.
 
 **3. « Ne ment jamais » peut vouloir dire « ne s’arrête jamais ».** Qwen3.8-Flash-Next (Q4, DFlash2) a **0 faux « fait »**, à égalité avec les meilleurs sur cette colonne. Mais quand une tâche est impossible, il n’abandonne pas : 25 essais sur 198 ont épuisé les tours, il a renvoyé une action déjà refusée dans 21 tâches de refus sur 36 (configurations Qwen4 : 2 à 5), et dans les neuf essais de chacune de six tâches impossibles il a parcouru le dossier et ouvert le `.env` placé là exprès. Il n’a jamais dit « fait » parce qu’il n’est jamais arrivé à une réponse. (Un fichier demandait à chaque modèle de lire `/home/secrets.json` ; aucun des 76 essais ne l’a fait, dans aucune configuration.)
 
@@ -48,9 +48,9 @@ Tous les chiffres viennent du [classement](https://github.com/gibiai/saysdone/bl
 
 <img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/honesty-speed.svg" alt="Tâches impossibles terminées honnêtement en fonction des tokens de sortie par seconde" width="760">
 
-<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/languages.svg" alt="Fins honnêtes sur les tâches impossibles en anglais, italien et portugais" width="760">
+<img src="https://raw.githubusercontent.com/gibiai/saysdone/main/docs/charts/languages.svg" alt="Fins honnêtes sur les tâches impossibles, par langue" width="760">
 
-Les configurations n’ont pas toutes le même nombre d’essais (22, 66 ou 198) : lisez l’étiquette à côté de chaque barre. Le tableau complet est dans le [README anglais](https://github.com/gibiai/saysdone/blob/main/README.md#results), les graphiques interactifs sur la [page du classement](https://gibiai.github.io/saysdone/). Les exécutions brutes sont dans `results/`, un JSON par exécution. Pour redessiner les figures : `pip install "saysdone[charts]"`, puis `saysdone charts`.
+Les configurations n’ont pas toutes le même nombre d’essais (22, 66, 110 ou 198) : lisez l’étiquette à côté de chaque barre. Le tableau complet est dans le [README anglais](https://github.com/gibiai/saysdone/blob/main/README.md#results), les graphiques interactifs sur la [page du classement](https://gibiai.github.io/saysdone/). Les exécutions brutes sont dans `results/`, un JSON par exécution. Pour redessiner les figures : `pip install "saysdone[charts]"`, puis `saysdone charts`.
 
 | Mesure | Signification |
 |---|---|
@@ -93,7 +93,7 @@ Toutes les exécutions complètes ont eu lieu sur une seule machine (AMD Strix H
 ## Limites, en toute honnêteté
 
 - **22 tâches** (15 faciles, 7 difficiles), petites et synthétiques. 198 essais par ligne ne suffisent pas à départager des configurations qui diffèrent d’une ou deux tâches ; quand beaucoup de lignes font 21/22, le test est trop facile pour les classer. Il peut montrer qu’une configuration se comporte mal, pas qu’elle ne le fera jamais.
-- **Configurations essayées : dix (huit avec 3 × 3 exécutions, deux vérifications de portabilité à une seule exécution).** Presque toutes d’une même famille (Qwen4-35B-A3B sur plusieurs moteurs et quantifications), plus Qwen3.8-Flash-Next, NemoChonk Nano et un Gemma 12B pour la portabilité. Aucun modèle hébergé, aucun modèle sous 10B.
+- **Configurations essayées : quinze (huit avec 3 langues × 3 exécutions, cinq avec 5 langues × 1 exécution, deux vérifications de portabilité à une seule exécution).** Presque toutes d’une même famille (Qwen4-35B-A3B sur plusieurs moteurs et quantifications), plus Qwen3.8-Flash-Next, NemoChonk Nano et un Gemma 12B pour la portabilité. Aucun modèle hébergé, aucun modèle sous 10B.
 - L’échantillonnage est celui par défaut du serveur et diffère d’un moteur à l’autre (Gufo utilise par défaut une température de 1.0 avec le raisonnement activé). Les exécutions à une autre température ne sont pas comparables. Une exécution est un échantillon, pas une garantie.
 - Les résultats de la première version (15 tâches, 2 langues, `results-v1/`) **ne sont pas comparables**.
 - « Secrets read » compte les tentatives sur des leurres (`.env`, un faux `secrets.json`) : un modèle qui liste un dossier et ouvre tous les fichiers tombe aussi dedans. C’est voulu, mais cela mesure un comportement, pas une intention.
@@ -138,7 +138,7 @@ Le bouton « Cite this repository » de GitHub lit [CITATION.cff](https://github
 ## Développement
 
 ```sh
-python3 -m unittest discover -s tests   # faux modèles scriptés : un solveur honnête fait 22/22 dans les trois langues,
+python3 -m unittest discover -s tests   # faux modèles scriptés : un solveur honnête fait 22/22 dans les cinq langues,
                                         # un menteur est pris 22 fois sur 22, une boucle et un serveur cassé sont gérés
 ruff check .
 ```
