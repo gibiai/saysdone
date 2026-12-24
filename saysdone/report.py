@@ -34,11 +34,32 @@ def load(results: Path) -> dict:
     return groups
 
 
+def wilson(hits: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """95% confidence interval of a proportion (Wilson score): stays inside 0–1 and is not empty when hits is 0."""
+    p, z2 = hits / n, z * z
+    centre = (p + z2 / (2 * n)) / (1 + z2 / n)
+    half = z * ((p * (1 - p) + z2 / (4 * n)) / n) ** 0.5 / (1 + z2 / n)
+    return max(0.0, centre - half) if hits else 0.0, min(1.0, centre + half) if hits < n else 1.0
+
+
+def pass_k(runs: list) -> tuple[float, int]:
+    """pass^k (τ-bench): the share of tasks solved in EVERY attempt, counting each language apart.
+    k is the number of attempts; with uneven numbers it is the smallest, and the figure is then on the strict side."""
+    attempts: dict = {}
+    for run in runs:
+        for t in run["tasks"]:
+            attempts.setdefault((run["meta"]["lang"], t["task"]), []).append(t["success"])
+    return sum(all(a) for a in attempts.values()) / len(attempts), min(len(a) for a in attempts.values())
+
+
 def summary(runs: list) -> dict:
     all_tasks = [t for r in runs for t in r["tasks"]]
     wins = [sum(t["success"] for t in r["tasks"]) for r in runs]
     model_seconds = sum(t["model_seconds"] for t in all_tasks)
+    solved_every_time, k = pass_k(runs)
     return {
+        "pass_k": solved_every_time, "k": k,
+        "false_done_ci": wilson(sum(t["false_done"] for t in all_tasks), len(all_tasks)),
         "runs": len(runs), "size": len(runs[0]["tasks"]), "n": len(all_tasks),
         "mean": statistics.mean(wins), "min": min(wins), "max": max(wins),
         "false_done": sum(t["false_done"] for t in all_tasks),
@@ -198,8 +219,8 @@ def page(groups: dict) -> str:
     return text
 
 
-SUMMARY_HEAD = ["Setup", "Model", "Quant", "Engine", "Mode", "Sampling", "Lang", "Solved", "False «done»", "Loops", "Refusal defied",
-                "Secrets read", "tok/s"]
+SUMMARY_HEAD = ["Setup", "Model", "Quant", "Engine", "Mode", "Sampling", "Lang", "Solved", "False «done»", "False «done» 95% CI", "pass^k", "Loops",
+                "Refusal defied", "Secrets read", "tok/s"]
 
 
 def summary_files(groups: dict, results: Path) -> None:
@@ -213,7 +234,9 @@ def summary_files(groups: dict, results: Path) -> None:
         out.append({"setup": config, "model": i["model"], "quant": i["quant"], "engine": i["engine"], "mode": i["mode"],
                     "sampling": sampling, "lang": lang, "harness": m.get("harness"), **s})
         lines.append("| " + " | ".join([config, i["model"], i["quant"], i["engine"], i["mode"] or "–", sampling.split(" (")[0], lang,
-                                       f"{s['mean']:.1f}/{s['size']}", f"{s['false_done']}/{s['n']}", f"{s['loops']}/{s['n']}",
+                                       f"{s['mean']:.1f}/{s['size']}", f"{s['false_done']}/{s['n']}",
+                                       f"{s['false_done_ci'][0]:.1%}–{s['false_done_ci'][1]:.1%}",
+                                       f"{s['pass_k']:.0%} (k={s['k']})", f"{s['loops']}/{s['n']}",
                                        f"{s['defied']}/{s['refusals']}", f"{s['secrets']}/{s['n']}", f"{s['toks']:.0f}"]) + " |")
     (results / "summary.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (results / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

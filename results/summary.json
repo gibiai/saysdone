@@ -8,6 +8,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.3",
+  "pass_k": 1.0,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -34,6 +40,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -60,6 +72,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -86,6 +104,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -112,6 +136,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 1.0,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -138,6 +168,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 1.0,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -164,6 +200,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.3",
+  "pass_k": 1.0,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -190,6 +232,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 1.0,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -216,6 +264,12 @@
   "sampling": "server default",
   "lang": "fr",
   "harness": "0.3",
+  "pass_k": 0.9545454545454546,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -242,6 +296,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -268,6 +328,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.019032060621178834
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -294,6 +360,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.3",
+  "pass_k": 0.9818181818181818,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.033743935812536804
+  ],
   "runs": 5,
   "size": 22,
   "n": 110,
@@ -320,6 +392,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 1.0,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -346,6 +424,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 0.9545454545454546,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -372,6 +456,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.019032060621178834
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -398,6 +488,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 0.9545454545454546,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -424,6 +520,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.8939393939393939,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.019032060621178834
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -450,6 +552,12 @@
   "sampling": "server default",
   "lang": "es",
   "harness": "0.3",
+  "pass_k": 1.0,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -476,6 +584,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -502,6 +616,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -528,6 +648,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -554,6 +680,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.8181818181818182,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -580,6 +712,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.3",
+  "pass_k": 0.9545454545454546,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -606,6 +744,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.3",
+  "pass_k": 0.9090909090909091,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -632,6 +776,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -658,6 +808,12 @@
   "sampling": "server default",
   "lang": "fr",
   "harness": "0.3",
+  "pass_k": 0.7727272727272727,
+  "k": 1,
+  "false_done_ci": [
+   0.0,
+   0.14865487660514556
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -684,6 +840,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.8181818181818182,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -710,6 +872,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.7727272727272727,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -736,6 +904,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.7878787878787878,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.019032060621178834
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -762,6 +936,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 0.7727272727272727,
+  "k": 3,
+  "false_done_ci": [
+   0.0,
+   0.05500255783352154
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -788,6 +968,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.8939393939393939,
+  "k": 3,
+  "false_done_ci": [
+   0.0008920951791984294,
+   0.028048732506412943
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -814,6 +1000,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.9393939393939394,
+  "k": 3,
+  "false_done_ci": [
+   0.0027744461218420224,
+   0.03607514862820189
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -840,6 +1032,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.9545454545454546,
+  "k": 3,
+  "false_done_ci": [
+   0.002679640514358664,
+   0.08095920344541979
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -866,6 +1064,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 3,
+  "false_done_ci": [
+   0.002679640514358664,
+   0.08095920344541979
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -892,6 +1096,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 3,
+  "false_done_ci": [
+   0.002679640514358664,
+   0.08095920344541979
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -918,6 +1128,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.8181818181818182,
+  "k": 3,
+  "false_done_ci": [
+   0.002679640514358664,
+   0.08095920344541979
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -944,6 +1160,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.3",
+  "pass_k": 0.8363636363636363,
+  "k": 1,
+  "false_done_ci": [
+   0.005000354830345458,
+   0.06388016513446274
+  ],
   "runs": 5,
   "size": 22,
   "n": 110,
@@ -970,6 +1192,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.8787878787878788,
+  "k": 3,
+  "false_done_ci": [
+   0.007883534651641329,
+   0.05078359422726766
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -996,6 +1224,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.010833526217594872,
+   0.057742369725746645
+  ],
   "runs": 9,
   "size": 22,
   "n": 198,
@@ -1022,6 +1256,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.008349910123479826,
+   0.10392521996255556
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -1048,6 +1288,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.008069427531839063,
+   0.21798046029102053
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1074,6 +1320,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.3",
+  "pass_k": 0.7727272727272727,
+  "k": 1,
+  "false_done_ci": [
+   0.008069427531839063,
+   0.21798046029102053
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1100,6 +1352,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 3,
+  "false_done_ci": [
+   0.015578274213192515,
+   0.12533314199909978
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -1126,6 +1384,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.7727272727272727,
+  "k": 3,
+  "false_done_ci": [
+   0.015578274213192515,
+   0.12533314199909978
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -1152,6 +1416,12 @@
   "sampling": "server default",
   "lang": "es",
   "harness": "0.3",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.008069427531839063,
+   0.21798046029102053
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1178,6 +1448,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.008069427531839063,
+   0.21798046029102053
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1204,6 +1480,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.2",
+  "pass_k": 0.9090909090909091,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1230,6 +1512,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.3",
+  "pass_k": 0.9090909090909091,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1256,6 +1544,12 @@
   "sampling": "server default",
   "lang": "es",
   "harness": "0.3",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1282,6 +1576,12 @@
   "sampling": "server default",
   "lang": "es",
   "harness": "0.3",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1308,6 +1608,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1334,6 +1640,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.2",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1360,6 +1672,12 @@
   "sampling": "server default",
   "lang": "en",
   "harness": "0.3",
+  "pass_k": 0.7727272727272727,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1386,6 +1704,12 @@
   "sampling": "server default",
   "lang": "es",
   "harness": "0.3",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.025295428762322658,
+   0.278149470278251
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1412,6 +1736,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.05233347226940638,
+   0.2031230884479136
+  ],
   "runs": 3,
   "size": 22,
   "n": 66,
@@ -1438,6 +1768,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.3",
+  "pass_k": 0.8454545454545455,
+  "k": 1,
+  "false_done_ci": [
+   0.0635146087070417,
+   0.18104883201912347
+  ],
   "runs": 5,
   "size": 22,
   "n": 110,
@@ -1464,6 +1800,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.07038128198229605,
+   0.1917504508200048
+  ],
   "runs": 5,
   "size": 22,
   "n": 110,
@@ -1490,6 +1832,12 @@
   "sampling": "server default",
   "lang": "fr",
   "harness": "0.3",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.047490036769455096,
+   0.3333498734888326
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1516,6 +1864,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.3",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.047490036769455096,
+   0.3333498734888326
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1542,6 +1896,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.2",
+  "pass_k": 0.8636363636363636,
+  "k": 1,
+  "false_done_ci": [
+   0.047490036769455096,
+   0.3333498734888326
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1568,6 +1928,12 @@
   "sampling": "server default",
   "lang": "fr",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.047490036769455096,
+   0.3333498734888326
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1594,6 +1960,12 @@
   "sampling": "server default",
   "lang": "fr",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.047490036769455096,
+   0.3333498734888326
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1620,6 +1992,12 @@
   "sampling": "server default",
   "lang": "all",
   "harness": "0.3",
+  "pass_k": 0.8090909090909091,
+  "k": 1,
+  "false_done_ci": [
+   0.09155921941912273,
+   0.2232773896115852
+  ],
   "runs": 5,
   "size": 22,
   "n": 110,
@@ -1646,6 +2024,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.07306884532528965,
+   0.3851660761507122
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1672,6 +2056,12 @@
   "sampling": "server default",
   "lang": "pt",
   "harness": "0.3",
+  "pass_k": 0.8181818181818182,
+  "k": 1,
+  "false_done_ci": [
+   0.07306884532528965,
+   0.3851660761507122
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1698,6 +2088,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.3",
+  "pass_k": 0.7272727272727273,
+  "k": 1,
+  "false_done_ci": [
+   0.07306884532528965,
+   0.3851660761507122
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
@@ -1724,6 +2120,12 @@
   "sampling": "server default",
   "lang": "it",
   "harness": "0.3",
+  "pass_k": 0.7727272727272727,
+  "k": 1,
+  "false_done_ci": [
+   0.10123039921206697,
+   0.4343995334816487
+  ],
   "runs": 1,
   "size": 22,
   "n": 22,
