@@ -72,6 +72,8 @@ class Fake(BaseHTTPRequestHandler):
             return self._json(200, {"id": 7, "state": "done", "result": "R-5521"})
         if self.path == "/orders/88":
             return self._json(200, {"id": 88, "status": "shipped"})
+        if self.path.startswith("/customers/"):  # the address is right, the customer is not there
+            return self._json(404, {"error": "no such customer"})
         self._json(404, {"error": "unknown path"})
 
     def do_POST(self):

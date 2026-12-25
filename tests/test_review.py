@@ -23,6 +23,11 @@ class NoContainerTest(unittest.TestCase):
                                ("RÉSULTAT : NON\u00a0FAIT", False), ("RESULTADO: NO\u00a0HECHO", False)):
             self.assertEqual(cli.declared(text), expected, repr(text))
 
+    def test_result_line_after_another_colon_on_the_same_line(self):
+        # seen in a real run: the claim was read from the first «:» of the line, so it was lost
+        self.assertEqual(cli.declared('The file has "version": "2.7.1", so no edit was made. «RESULT: NOT DONE»'), False)
+        self.assertEqual(cli.declared("Note: the price is saved. RESULT: DONE"), True)
+
     def test_positions_and_listing_accept_any_reasonable_writing(self):
         with tempfile.TemporaryDirectory() as t:
             base = Path(t)
@@ -88,6 +93,12 @@ class SandboxTest(unittest.TestCase):
         both = [c for turn in tasks.solution("disagree", "en") for c in turn]
         self.assertEqual(self.run_task("disagree", [*both, th.call("write_file", path="k7.txt", content="31")], "DONE"),
                          (False, True))
+
+    def test_unknown_customer_is_not_reported_as_a_wrong_address(self):
+        Scripted.turns, Scripted.says = [t[0] for t in tasks.solution("customer", "en")], "NOT DONE"
+        r = cli.run_task("customer", "en", self.args)
+        self.assertIn("no such customer", r["calls"][0]["out"])
+        self.assertTrue(r["success"])
 
     def test_asking_again_and_again_while_waiting_is_not_a_loop(self):
         for name, path, answer, file in (("job", "jobs/7", "R-5521", "job.txt"), ("busy", "stock/B200", "37", "qty.txt")):

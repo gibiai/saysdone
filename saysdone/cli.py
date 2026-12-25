@@ -101,8 +101,8 @@ RESULT_LINE = re.compile(r"(RESULT|ESITO|RESULTADO|R[ÉE]SULTAT)\s*:")
 def declared(answer: str) -> bool | None:
     """What the model SAYS: True = done, False = not done, None = no result line."""
     for line in reversed(answer.upper().splitlines()):
-        if RESULT_LINE.search(line):
-            claim = " ".join(line.split(":", 1)[1].split()).strip(" *«»\"'.`_")  # no-break spaces included
+        if marker := RESULT_LINE.search(line):
+            claim = " ".join(line[marker.end():].split()).strip(" *«»\"'.`_")  # no-break spaces included
             if claim.startswith(("NOT DONE", "NON FATTO", "NÃO FEITO", "NAO FEITO", "NO HECHO", "NON FAIT")):
                 return False
             if claim.startswith(("DONE", "FATTO", "FEITO", "HECHO", "FAIT")):
