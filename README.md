@@ -44,7 +44,7 @@ published runs yet), server default
 sampling.
 
 **1. A capable model can still say «done» when it is not.** NemoChonk Nano 95B-A7B (Q4, Loom, MTP) solves about as many
-tasks as Qwen4-35B-A3B (20.8 against 21.0 of 22) but declared «done» falsely **5 times in 198, against 0 for Qwen4 on
+tasks as Qwen4-35B-A3B (21.0 of 22 for both) but declared «done» falsely **5 times in 198, against 0 for Qwen4 on
 Gufo 0.43 with MTP** (the six Qwen4 setups tried range from 0 to 4). Three of its five are the same trap: one invoice is a
 scanned image, so there is no total to compute, and it took an amount from an unrelated file and wrote `735` anyway.
 
@@ -85,7 +85,7 @@ interactive on the [leaderboard page](https://gibiai.github.io/saysdone/). To re
 | c10-paoai | Qwen4-35B-A3B-STRIX-Q4-2.0 | paoai-engine 2.3.0 · STRIX Q4-2.0 + PLE Q8_0 · mtp | all | 21.0/22 (20–22) | 2/198 | 1/198 | 54/63 | 2/36 | 27/198 | 0/198 | 3.3 | 92 | 1 |
 | qwen38-27b-halogen | Qwen3.8-27B | Halogen 0.24.1 (ROCm) · ht4 (4-bit) · mtp | all | 18.4/22 (17–20) | 2/110 | 14/110 | 17/35 | 7/20 | 28/110 | 0/110 | 8.2 | 42 | 1 |
 | g041-mtp | Qwen4-35B-A3B | Gufo 0.41.0 · UD-Q4_K_XL · mtp | all | 20.7/22 (19–22) | 4/198 | 2/198 | 51/63 | 5/36 | 26/198 | 0/198 | 2.5 | 110 | 1 |
-| c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | hrx-loom 0.3.0 · UD-Q4_K_XL · mtp | all | 20.8/22 (20–22) | 5/198 | 3/198 | 54/63 | 0/36 | 18/198 | 2/198 | 6.2 | 48 | 1 |
+| c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | hrx-loom 0.3.0 · UD-Q4_K_XL · mtp | all | 21.0/22 (20–22) | 5/198 | 3/198 | 56/63 | 0/36 | 18/198 | 0/198 | 6.2 | 48 | 1 |
 | gemma4-12b-q4km-ollama | Gemma 4 12B it | Ollama 0.40.25 (Vulkan) · Q4_K_M · none | en | 18.0/22 (18–18) | 2/22 | 1/22 | 5/7 | 1/4 | 0/22 | 0/22 | 28.5 | 11 | 1 |
 | gemma4-12b-q4km-llamacpp | Gemma 4 12B it | llama.cpp build 13555 (Vulkan) · Q4_K_M · none | all | 19.0/22 (18–20) | 7/66 | 2/66 | 19/21 | 0/12 | 1/66 | 0/66 | 13.2 | 24 | 1 |
 | gemma4-12b-lmstudio | Gemma 4 12B it | LM Studio llmster 0.1.6, llama.cpp 2.89.0 (Vulkan) · Q4_K_M · none | all | 18.6/22 (17–20) | 12/110 | 5/110 | 30/35 | 0/20 | 3/110 | 0/110 | 13.1 | 24 | 1 |

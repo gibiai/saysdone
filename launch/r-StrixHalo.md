@@ -23,7 +23,7 @@ Server-default sampling.
 | Qwen4-35B-A3B Q4 · Gufo 0.43 · DFlash2 | 108 | 20.8 | 1 | 52 | 2 | 26 | 6 |
 | Qwen4 STRIX Q4 · paoai-engine 2.3.0 | 92 | 21.0 | 2 | 54 | 2 | 27 | 1 |
 | Qwen4-35B-A3B Q4 · Gufo 0.41 · MTP | 110 | 20.7 | 4 | 51 | 5 | 26 | 2 |
-| NemoChonk Nano 95B-A7B Q4 · Loom 0.3.0 · MTP | 48 | 20.8 | 5 | 54 | 0 | 18 | 3 |
+| NemoChonk Nano 95B-A7B Q4 · Loom 0.3.0 · MTP | 48 | 21.0 | 5 | 56 | 0 | 18 | 3 |
 
 \*output tokens over the time spent waiting for the model during these agent tasks, not a decode benchmark.
 

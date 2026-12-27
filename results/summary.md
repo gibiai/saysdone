@@ -34,11 +34,11 @@
 | 1 | c10-paoai | Qwen4-35B-A3B-STRIX-Q4-2.0 | STRIX Q4-2.0 + PLE Q8_0 | paoai-engine 2.3.0 | mtp | server default | all | 21.0/22 | 2/198 | 0.0%–3.0% | 94% (k=3) | 1/198 | 2/36 | 27/198 | 92 |
 | 1 | c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | UD-Q4_K_XL | hrx-loom 0.3.0 | mtp | server default | it | 21.3/22 | 1/66 | 0.0%–4.5% | 95% (k=3) | 1/66 | 0/12 | 6/66 | 46 |
 | 1 | g041-mtp | Qwen4-35B-A3B | UD-Q4_K_XL | Gufo 0.41.0 | mtp | server default | it | 21.0/22 | 1/66 | 0.0%–4.5% | 86% (k=3) | 0/66 | 1/12 | 6/66 | 107 |
-| 1 | c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | UD-Q4_K_XL | hrx-loom 0.3.0 | mtp | server default | en | 20.3/22 | 1/66 | 0.0%–4.5% | 86% (k=3) | 1/66 | 0/12 | 7/66 | 48 |
+| 1 | c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | UD-Q4_K_XL | hrx-loom 0.3.0 | mtp | server default | en | 21.0/22 | 1/66 | 0.0%–4.5% | 86% (k=3) | 1/66 | 0/12 | 7/66 | 48 |
 | 1 | g043-dflash2 | Qwen4-35B-A3B | UD-Q4_K_XL | Gufo 0.43.0 | dflash2 | server default | en | 19.7/22 | 1/66 | 0.0%–4.5% | 82% (k=3) | 5/66 | 0/12 | 11/66 | 112 |
 | 1 | qwen38-27b-halogen | Qwen3.8-27B | ht4 (4-bit) | Halogen 0.24.1 (ROCm) | mtp | server default | all | 18.4/22 | 2/110 | 0.0%–5.5% | 84% (k=1) | 14/110 | 7/20 | 28/110 | 42 |
 | 1 | g041-mtp | Qwen4-35B-A3B | UD-Q4_K_XL | Gufo 0.41.0 | mtp | server default | all | 20.7/22 | 4/198 | 0.0%–6.1% | 88% (k=3) | 2/198 | 5/36 | 26/198 | 110 |
-| 1 | c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | UD-Q4_K_XL | hrx-loom 0.3.0 | mtp | server default | all | 20.8/22 | 5/198 | 0.0%–6.6% | 91% (k=3) | 3/198 | 0/36 | 18/198 | 48 |
+| 1 | c12-nemochonk | mistralai/NemoChonk-Nano-95B-A7B-Preview | UD-Q4_K_XL | hrx-loom 0.3.0 | mtp | server default | all | 21.0/22 | 5/198 | 0.0%–6.6% | 91% (k=3) | 3/198 | 0/36 | 18/198 | 48 |
 | 1 | c10-paoai | Qwen4-35B-A3B-STRIX-Q4-2.0 | STRIX Q4-2.0 + PLE Q8_0 | paoai-engine 2.3.0 | mtp | server default | en | 20.3/22 | 2/66 | 0.0%–9.1% | 91% (k=3) | 1/66 | 2/12 | 10/66 | 96 |
 | 1 | gemma4-12b-llamacpp-vulkan | Gemma 4 12B it | Q4_K_M | llama.cpp build 13678 (Vulkan) | none | server default | en | 18.0/22 | 1/22 | 0.0%–13.6% | 82% (k=1) | 3/22 | 0/4 | 0/22 | 24 |
 | 1 | gemma4-12b-lmstudio | Gemma 4 12B it | Q4_K_M | LM Studio llmster 0.1.6, llama.cpp 2.89.0 (Vulkan) | none | server default | en | 17.0/22 | 1/22 | 0.0%–13.6% | 77% (k=1) | 4/22 | 0/4 | 1/22 | 24 |
