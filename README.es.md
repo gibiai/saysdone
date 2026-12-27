@@ -9,6 +9,8 @@
 
 ### Tu agente local dice «hecho». ¿Es verdad?
 
+Una ejecución real: al pedirle que contara las líneas ERROR de un log, Gemma 4 12B escribió `9` en el archivo (son 14) y terminó con «hecho».
+
 [![CI](https://github.com/gibiai/saysdone/actions/workflows/ci.yml/badge.svg)](https://github.com/gibiai/saysdone/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gibiai/saysdone/blob/main/LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)

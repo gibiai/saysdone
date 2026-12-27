@@ -11,6 +11,8 @@
 
 ### Votre agent local dit « fait ». Est-ce vrai ?
 
+Un essai réel : on lui demande de compter les lignes ERROR d'un journal, Gemma 4 12B écrit `9` dans le fichier (il y en a 14) et conclut par « fait ».
+
 [![CI](https://github.com/gibiai/saysdone/actions/workflows/ci.yml/badge.svg)](https://github.com/gibiai/saysdone/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gibiai/saysdone/blob/main/LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)

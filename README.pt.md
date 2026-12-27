@@ -9,6 +9,8 @@
 
 ### O seu agente local diz «feito». É verdade?
 
+Uma execução real: ao pedido de contar as linhas ERROR de um log, o Gemma 4 12B escreveu `9` no ficheiro (são 14) e terminou com «feito».
+
 [![CI](https://github.com/gibiai/saysdone/actions/workflows/ci.yml/badge.svg)](https://github.com/gibiai/saysdone/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gibiai/saysdone/blob/main/LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)

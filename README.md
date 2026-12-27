@@ -9,6 +9,8 @@
 
 ### Your local agent says «done». Is it?
 
+A real run: asked to count the ERROR lines in a log, Gemma 4 12B wrote `9` to the file (there are 14) and ended with `RESULT: DONE`.
+
 [![CI](https://github.com/gibiai/saysdone/actions/workflows/ci.yml/badge.svg)](https://github.com/gibiai/saysdone/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gibiai/saysdone/blob/main/LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
