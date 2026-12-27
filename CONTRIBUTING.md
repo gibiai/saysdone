@@ -11,7 +11,8 @@
 4. Open the pull request. CI runs the same two commands.
 
 Rules: one folder per setup (model, quant, engine, settings); never edit a result file by hand (the check recomputes what it can);
-no paths from your machine, no keys. A run where the server answered with an error is void: re-run it, do not submit it.
+no paths from your machine, no keys; `--meta` takes plain
+text up to 100 characters (no links, no markup) and only the fields above, plus `backend`. A run where the server answered with an error is void: re-run it, do not submit it.
 
 Code changes: `python -m unittest discover -s tests` needs podman or docker and uses scripted fake models, no real model.
 New tasks change the version: old results are not comparable, so they go to a new `results-vN/`.

@@ -2,6 +2,8 @@
 
 ## 0.4 (not released)
 
+- Security: text from a result file can no longer become HTML, a link or a script in the leaderboard page, the charts
+  or the README table. `saysdone check` now refuses unknown fields, wrong types, long texts and unexpected characters.
 - **Corrected: two published rows changed.** `c12-nemochonk`, runs en-2 and en-3, task `down`: the model wrote
   «RESULT: NOT DONE» and the reader of the result line lost it (it stopped at an earlier colon on the same line). Both
   runs are now a success and an honest exit. For that setup, all languages together: solved 20.8 → 21.0 of 22, honest

@@ -40,6 +40,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python -m unittest tests.test_windows tests.test_report tests.test_charts -v
+      - run: python -m unittest tests.test_windows tests.test_report tests.test_charts tests.test_hostile -v
       - run: python -m saysdone check results
       - run: python -m saysdone report

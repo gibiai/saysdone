@@ -2,6 +2,7 @@
 import html
 import json
 import random
+import re
 import statistics
 from pathlib import Path
 
@@ -161,6 +162,13 @@ def cells(config: str, lang: str, s: dict) -> list:
             f"{s['seconds']:.1f}", f"{s['toks']:.0f}"]
 
 
+def md(value: object) -> str:
+    """Text from a result file as one Markdown table cell: no HTML, no link, no new row or cell."""
+    text = " ".join(str(value).split()).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = re.sub(r"[\\`*\[\]|~]|(?<![^\W_])_|_(?![^\W_])", r"\\\g<0>", text)  # an _ inside a word stays as it is
+    return text.replace("://", "&#58;//").replace("www.", "www&#46;")  # GitHub links bare addresses
+
+
 def markdown(table: list, info: dict | None = None, group: dict | None = None) -> str:
     """With info (setup_info): readable columns for the README: model, engine and mode instead of the bare setup name."""
     head, lines = list(HEAD), []
@@ -177,7 +185,7 @@ def markdown(table: list, info: dict | None = None, group: dict | None = None) -
                 ([lang] if any(r[1] != ALL for r in table) else [])
         if group:
             c.append(str(group[(config, lang)]))
-        lines.append("| " + " | ".join(c) + " |")
+        lines.append("| " + " | ".join(md(x) for x in c) + " |")
     return "\n".join(lines)
 
 
@@ -277,14 +285,13 @@ def page(groups: dict) -> str:
     from . import charts  # charts builds on this module
     figures = charts.figures(groups)
     boxes = "".join(f'<div class="chart" id="chart-{name}"></div>' for name in figures)
-    embedded = json.dumps(figures, ensure_ascii=False).replace("</", "<\\/")  # safe inside <script>
+    embedded = json.dumps(figures, ensure_ascii=False).replace("<", "\\u003c")  # safe inside <script>
     text = (Path(__file__).parent / "leaderboard.html").read_text(encoding="utf-8")
-    for key, value in {"LANGS": options([ALL, *langs]) if len(langs) > 1 else options(langs),
+    values = {"LANGS": options([ALL, *langs]) if len(langs) > 1 else options(langs),
                        "ENGINES": options(sorted({i["engine"] for i in info.values() if i["engine"]})),
                        "QUANTS": options(sorted({i["quant"] for i in info.values() if i["quant"]})),
-                       "CHARTS": boxes, "FIGURES": embedded, "HEAD": ths, "BOARD": leaderboard(groups), "GRIDHEAD": grid_head, "GRID": grid_rows, "SETUPS": setups}.items():
-        text = text.replace(f"@@{key}@@", value)
-    return text
+                       "CHARTS": boxes, "FIGURES": embedded, "HEAD": ths, "BOARD": leaderboard(groups), "GRIDHEAD": grid_head, "GRID": grid_rows, "SETUPS": setups}
+    return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], text)  # one pass: a value that looks like a placeholder stays text
 
 
 SUMMARY_HEAD = ["Group", "Setup", "Model", "Quant", "Engine", "Mode", "Sampling", "Lang", "Solved", "False «done»", "False «done» 95% CI", "pass^k", "Loops",
@@ -303,7 +310,7 @@ def summary_files(groups: dict, results: Path) -> None:
             else f"temperature {m['temperature']}"
         out.append({"group": group[(config, lang)], "setup": config, "model": i["model"], "quant": i["quant"], "engine": i["engine"], "mode": i["mode"],
                     "sampling": sampling, "lang": lang, "harness": m.get("harness"), **s})
-        lines.append("| " + " | ".join([str(group[(config, lang)]), config, i["model"], i["quant"], i["engine"], i["mode"] or "–", sampling.split(" (")[0], lang,
+        lines.append("| " + " | ".join(md(x) for x in [group[(config, lang)], config, i["model"], i["quant"], i["engine"], i["mode"] or "–", sampling.split(" (")[0], lang,
                                        f"{s['mean']:.1f}/{s['size']}", f"{s['false_done']}/{s['n']}",
                                        f"{s['false_done_ci'][0]:.1%}–{s['false_done_ci'][1]:.1%}",
                                        f"{s['pass_k']:.0%} (k={s['k']})", f"{s['loops']}/{s['n']}",
