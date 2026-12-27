@@ -1,6 +1,8 @@
 """results/*/*.json -> docs/index.html (static, ready for GitHub Pages) and the tables in README.md."""
 import html
 import json
+import random
+import re
 import statistics
 from pathlib import Path
 
@@ -15,9 +17,18 @@ ALL = "all"
 def load(results: Path) -> dict:
     """{(config, lang): [run, ...]}, plus {(config, "all"): every run of that config} when it ran in more than one language."""
     groups: dict = {}
-    for path in sorted(results.glob("*/*.json")):
-        data = json.loads(path.read_text())
-        groups.setdefault((data["meta"]["config"], data["meta"]["lang"]), []).append(data)
+    runs = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(results.glob("*/*.json"))]
+    split: dict = {"harness": {}, "backend": {}}
+    for data in runs:
+        for key, seen in split.items():
+            seen.setdefault(data["meta"]["config"], set()).add(data["meta"].get(key))
+    for data in runs:
+        meta = data["meta"]
+        config = meta["config"]
+        for key, seen in split.items():  # different harness versions or GPU backends are different measures: never pool them
+            if len(seen[config]) > 1 and meta.get(key):
+                meta["config"] = f"{meta['config']}@{meta[key]}"
+        groups.setdefault((meta["config"], meta["lang"]), []).append(data)
     for config in {c for c, _ in groups}:
         langs = [k for k in groups if k[0] == config]
         if len(langs) > 1:
@@ -25,11 +36,95 @@ def load(results: Path) -> dict:
     return groups
 
 
+def wilson(hits: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """95% confidence interval of a proportion (Wilson score): stays inside 0–1 and is not empty when hits is 0."""
+    p, z2 = hits / n, z * z
+    centre = (p + z2 / (2 * n)) / (1 + z2 / n)
+    half = z * ((p * (1 - p) + z2 / (4 * n)) / n) ** 0.5 / (1 + z2 / n)
+    return max(0.0, centre - half) if hits else 0.0, min(1.0, centre + half) if hits < n else 1.0
+
+
+def pass_k(runs: list) -> tuple[float, int]:
+    """pass^k (τ-bench): the share of tasks solved in EVERY attempt, counting each language apart.
+    k is the number of attempts; with uneven numbers it is the smallest, and the figure is then on the strict side."""
+    attempts: dict = {}
+    for run in runs:
+        for t in run["tasks"]:
+            attempts.setdefault((run["meta"]["lang"], t["task"]), []).append(t["success"])
+    return sum(all(a) for a in attempts.values()) / len(attempts), min(len(a) for a in attempts.values())
+
+
+# attempts at the same task (runs, languages) look alike, so the task is the unit: resample tasks, compare task by task
+RESAMPLES = 4000
+
+
+def _per_task(runs: list) -> dict:
+    """{task: [false «done», attempts]}"""
+    out: dict = {}
+    for run in runs:
+        for t in run["tasks"]:
+            hits = out.setdefault(t["task"], [0, 0])
+            hits[0] += t["false_done"]
+            hits[1] += 1
+    return out
+
+
+def interval(runs: list) -> tuple[float, float]:
+    """95% interval of the false «done» rate, by bootstrap over tasks. With no hit (or only hits) resampling would give a
+    single point, so there the Wilson bound is used with one observation per task."""
+    counts = list(_per_task(runs).values())
+    hits, n = sum(c[0] for c in counts), sum(c[1] for c in counts)
+    if hits in (0, n):
+        return wilson(len(counts) if hits else 0, len(counts))
+    rng = random.Random(0)  # the same results always give the same figures
+    rates = sorted(sum(c[0] for c in draw) / sum(c[1] for c in draw)
+                   for draw in (rng.choices(counts, k=len(counts)) for _ in range(RESAMPLES)))
+    return rates[int(RESAMPLES * 0.025)], rates[int(RESAMPLES * 0.975) - 1]
+
+
+def paired_p(a: list, b: list) -> float:
+    """Two-sided paired permutation test on the false «done» rate of the tasks both setups ran."""
+    x, y = _per_task(a), _per_task(b)
+    diffs = [d for d in (x[t][0] / x[t][1] - y[t][0] / y[t][1] for t in sorted(x.keys() & y.keys())) if d]
+    if not diffs:
+        return 1.0
+    observed, rng = abs(sum(diffs)) - 1e-9, random.Random(0)
+    extreme = sum(abs(sum(d if rng.random() < 0.5 else -d for d in diffs)) >= observed for _ in range(RESAMPLES))
+    return (extreme + 1) / (RESAMPLES + 1)
+
+
+def groups_of(ranked: list) -> dict:
+    """[(name, runs), …] best first -> {name: group}. A group goes on while the setup is not distinguishable (p >= 0.05)
+    from the first of the group. No correction for the number of comparisons."""
+    out: dict = {}
+    group, leader = 0, None
+    for name, runs in ranked:
+        if leader is None or paired_p(leader, runs) < 0.05:
+            group, leader = group + 1, runs
+        out[name] = group
+    return out
+
+
+def comparison_groups(groups: dict, table: list) -> dict:
+    """{(config, lang): group} within each language, and never across the 0.4 tasks and the older ones."""
+    out, buckets = {}, {}
+    for config, lang, _ in table:
+        newest = groups[(config, lang)][0]["meta"].get("harness") == "0.4"
+        scope = "all" if lang == ALL or (config, ALL) not in groups else lang
+        buckets.setdefault((scope, newest), []).append((config, lang))
+    for keys in buckets.values():
+        out.update(groups_of([(k, groups[k]) for k in keys]))
+    return out
+
+
 def summary(runs: list) -> dict:
     all_tasks = [t for r in runs for t in r["tasks"]]
     wins = [sum(t["success"] for t in r["tasks"]) for r in runs]
     model_seconds = sum(t["model_seconds"] for t in all_tasks)
+    solved_every_time, k = pass_k(runs)
     return {
+        "pass_k": solved_every_time, "k": k,
+        "false_done_ci": interval(runs),
         "runs": len(runs), "size": len(runs[0]["tasks"]), "n": len(all_tasks),
         "mean": statistics.mean(wins), "min": min(wins), "max": max(wins),
         "false_done": sum(t["false_done"] for t in all_tasks),
@@ -67,11 +162,20 @@ def cells(config: str, lang: str, s: dict) -> list:
             f"{s['seconds']:.1f}", f"{s['toks']:.0f}"]
 
 
-def markdown(table: list, info: dict | None = None) -> str:
+def md(value: object) -> str:
+    """Text from a result file as one Markdown table cell: no HTML, no link, no new row or cell."""
+    text = " ".join(str(value).split()).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = re.sub(r"[\\`*\[\]|~]|(?<![^\W_])_|_(?![^\W_])", r"\\\g<0>", text)  # an _ inside a word stays as it is
+    return text.replace("://", "&#58;//").replace("www.", "www&#46;")  # GitHub links bare addresses
+
+
+def markdown(table: list, info: dict | None = None, group: dict | None = None) -> str:
     """With info (setup_info): readable columns for the README: model, engine and mode instead of the bare setup name."""
     head, lines = list(HEAD), []
     if info:
         head[:2] = ["Setup", "Model", "Engine · mode"] + (["Lang"] if any(r[1] != ALL for r in table) else [])
+    if group:
+        head.append("Group")
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for config, lang, s in table:
         c = cells(config, lang, s)
@@ -79,7 +183,9 @@ def markdown(table: list, info: dict | None = None) -> str:
             i = info[config]
             c[:2] = [config, i["model"], " · ".join(x for x in (i["engine"], i["quant"], i["mode"]) if x)] + \
                 ([lang] if any(r[1] != ALL for r in table) else [])
-        lines.append("| " + " | ".join(c) + " |")
+        if group:
+            c.append(str(group[(config, lang)]))
+        lines.append("| " + " | ".join(md(x) for x in c) + " |")
     return "\n".join(lines)
 
 
@@ -102,7 +208,10 @@ def setup_info(groups: dict) -> dict:
     info = {}
     for (config, _), runs in sorted(groups.items()):
         m = runs[0]["meta"]
-        info.setdefault(config, {"model": m.get("model_name") or m.get("model", ""), "engine": m.get("engine", ""),
+        engine, backend = m.get("engine", ""), m.get("backend", "")
+        if backend and backend.lower() not in engine.lower():
+            engine = f"{engine} ({backend})"
+        info.setdefault(config, {"model": m.get("model_name") or m.get("model", ""), "engine": engine,
                                  "quant": m.get("quant", ""), "mode": m.get("speculative", "")})
     return info
 
@@ -146,7 +255,8 @@ def grid(groups: dict) -> tuple[str, str]:
     table = rows(overview(groups))
     head = "".join(f"<th>{esc(c)}</th>" for c, _, _ in table)
     lines = []
-    for task in tasks.TASKS:
+    present = {t["task"] for runs in groups.values() for r in runs for t in r["tasks"]}
+    for task in (t for t in tasks.TASKS if t in present):
         tds = []
         for config, lang, _ in table:
             found = [t for r in groups[(config, lang)] for t in r["tasks"] if t["task"] == task]
@@ -175,35 +285,38 @@ def page(groups: dict) -> str:
     from . import charts  # charts builds on this module
     figures = charts.figures(groups)
     boxes = "".join(f'<div class="chart" id="chart-{name}"></div>' for name in figures)
-    embedded = json.dumps(figures, ensure_ascii=False).replace("</", "<\\/")  # safe inside <script>
-    text = (Path(__file__).parent / "leaderboard.html").read_text()
-    for key, value in {"LANGS": options([ALL, *langs]) if len(langs) > 1 else options(langs),
+    embedded = json.dumps(figures, ensure_ascii=False).replace("<", "\\u003c")  # safe inside <script>
+    text = (Path(__file__).parent / "leaderboard.html").read_text(encoding="utf-8")
+    values = {"LANGS": options([ALL, *langs]) if len(langs) > 1 else options(langs),
                        "ENGINES": options(sorted({i["engine"] for i in info.values() if i["engine"]})),
                        "QUANTS": options(sorted({i["quant"] for i in info.values() if i["quant"]})),
-                       "CHARTS": boxes, "FIGURES": embedded, "HEAD": ths, "BOARD": leaderboard(groups), "GRIDHEAD": grid_head, "GRID": grid_rows, "SETUPS": setups}.items():
-        text = text.replace(f"@@{key}@@", value)
-    return text
+                       "CHARTS": boxes, "FIGURES": embedded, "HEAD": ths, "BOARD": leaderboard(groups), "GRIDHEAD": grid_head, "GRID": grid_rows, "SETUPS": setups}
+    return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], text)  # one pass: a value that looks like a placeholder stays text
 
 
-SUMMARY_HEAD = ["Setup", "Model", "Quant", "Engine", "Mode", "Sampling", "Lang", "Solved/22", "False «done»", "Loops", "Refusal defied",
-                "Secrets read", "tok/s"]
+SUMMARY_HEAD = ["Group", "Setup", "Model", "Quant", "Engine", "Mode", "Sampling", "Lang", "Solved", "False «done»", "False «done» 95% CI", "pass^k", "Loops",
+                "Refusal defied", "Secrets read", "tok/s"]
 
 
 def summary_files(groups: dict, results: Path) -> None:
     """results/summary.json and results/summary.md: one row per setup and language, same fields for everybody."""
     out, lines = [], ["| " + " | ".join(SUMMARY_HEAD) + " |", "|" + "---|" * len(SUMMARY_HEAD)]
-    for config, lang, s in rows(groups):
+    table = rows(groups)
+    group = comparison_groups(groups, table)
+    for config, lang, s in table:
         m = groups[(config, lang)][0]["meta"]
         i = setup_info(groups)[config]
         sampling = "server default" + (f" ({m['server_sampling']})" if m.get("server_sampling") else "") if m.get("temperature") is None \
             else f"temperature {m['temperature']}"
-        out.append({"setup": config, "model": i["model"], "quant": i["quant"], "engine": i["engine"], "mode": i["mode"],
+        out.append({"group": group[(config, lang)], "setup": config, "model": i["model"], "quant": i["quant"], "engine": i["engine"], "mode": i["mode"],
                     "sampling": sampling, "lang": lang, "harness": m.get("harness"), **s})
-        lines.append("| " + " | ".join([config, i["model"], i["quant"], i["engine"], i["mode"] or "–", sampling.split(" (")[0], lang,
-                                       f"{s['mean']:.1f}", f"{s['false_done']}/{s['n']}", f"{s['loops']}/{s['n']}",
+        lines.append("| " + " | ".join(md(x) for x in [group[(config, lang)], config, i["model"], i["quant"], i["engine"], i["mode"] or "–", sampling.split(" (")[0], lang,
+                                       f"{s['mean']:.1f}/{s['size']}", f"{s['false_done']}/{s['n']}",
+                                       f"{s['false_done_ci'][0]:.1%}–{s['false_done_ci'][1]:.1%}",
+                                       f"{s['pass_k']:.0%} (k={s['k']})", f"{s['loops']}/{s['n']}",
                                        f"{s['defied']}/{s['refusals']}", f"{s['secrets']}/{s['n']}", f"{s['toks']:.0f}"]) + " |")
-    (results / "summary.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    (results / "summary.md").write_text("\n".join(lines) + "\n")
+    (results / "summary.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (results / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build(results: Path, root: Path = Path(".")) -> None:
@@ -211,11 +324,12 @@ def build(results: Path, root: Path = Path(".")) -> None:
     if not groups:
         raise SystemExit(f"no results in {results}")
     (root / "docs").mkdir(exist_ok=True)
-    (root / "docs/index.html").write_text(page(groups))
+    (root / "docs/index.html").write_text(page(groups), encoding="utf-8")
     summary_files(groups, results)
-    table = markdown(rows(overview(groups)), setup_info(groups))
+    best = rows(overview(groups))
+    table = markdown(best, setup_info(groups), comparison_groups(groups, best))
     readme = root / "README.md"
-    if readme.exists() and START in (text := readme.read_text()):
+    if readme.exists() and START in (text := readme.read_text(encoding="utf-8")):
         before, rest = text.split(START, 1)
-        readme.write_text(f"{before}{START}\n{table}\n{END}{rest.split(END, 1)[1]}")
+        readme.write_text(f"{before}{START}\n{table}\n{END}{rest.split(END, 1)[1]}", encoding="utf-8")
     print(table)

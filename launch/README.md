@@ -1,8 +1,7 @@
 # Launch drafts: NOT published
 
-Three drafts, to be read and posted by hand. Nothing here has been sent anywhere.
-Order that makes sense: publish to PyPI first if you want the short install command (Trusted Publishing: see
-`.github/workflows/publish.yml`, disabled until you enable it), then `r/StrixHalo`, then `r/LocalLLaMA`, then Show HN on a
-weekday morning (US time).
+Drafts to read and post by hand. Nothing here has been sent anywhere.
+Order: release v0.4 (PyPI), then r/StrixHalo, then r/LocalLLaMA, then Show HN on a weekday morning (US time).
 
-Before posting: re-read the numbers against `results/summary.md`; if you add runs, rebuild with `python -m saysdone report` and update the tables here.
+The 0.4 suite (62 tasks) has **no published numbers yet**. Every number below comes from the published 0.3 and 0.2
+results (22 tasks) and says so. Fill the places marked TODO only from `results/summary.md` once 0.4 runs are in it.

@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-WORKER = (Path(__file__).parent / "worker.py").read_text()
+WORKER = (Path(__file__).parent / "worker.py").read_text(encoding="utf-8")
 IMAGE = "docker.io/library/python:3.12-alpine"
 
 
@@ -34,18 +34,25 @@ def check(rt: str, image: str, pull: bool = False) -> None:
         raise SandboxMissing(f"`{rt} pull {image}` failed")
 
 
-def command(rt: str, workdir: Path, image: str) -> list[str]:
+def user_args(rt: str, workdir: Path) -> list[str]:
     """podman maps the user with keep-id; docker needs the user spelled out so the files stay readable outside."""
-    who = ["--userns=keep-id"] if rt == "podman" else [f"--user={os.getuid()}:{os.getgid()}"]
-    return [rt, "run", "--rm", "-i", "--network=none", "--pull=never", *who,
+    if hasattr(os, "getuid"):
+        return ["--userns=keep-id"] if rt == "podman" else [f"--user={os.getuid()}:{os.getgid()}"]
+    # Windows: no uid, and permissions do not cross the mount. Never run as root; read-only files get a read-only mount.
+    locked = [p for p in workdir.rglob("*") if p.is_file() and not p.stat().st_mode & 0o222]
+    return ["--user=1000:1000"] + [x for p in locked for x in ("-v", f"{p}:/work/{p.relative_to(workdir).as_posix()}:ro")]
+
+
+def command(rt: str, workdir: Path, image: str) -> list[str]:
+    return [rt, "run", "--rm", "-i", "--network=none", "--pull=never",
             "--cap-drop=all", "--security-opt=no-new-privileges", "--read-only", "--memory=256m", "--pids-limit=64",
-            "-v", f"{workdir}:/work:Z", "--entrypoint=python3", image, "-c", WORKER]
+            "-v", f"{workdir}:/work:Z", *user_args(rt, workdir), "--entrypoint=python3", image, "-c", WORKER]
 
 
 class Sandbox:
     def __init__(self, workdir: Path, image: str = IMAGE, rt: str | None = None):
         self.proc = subprocess.Popen(command(runtime(rt), workdir, image),
-                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
     def call(self, tool: str, args: dict | None = None):
         self.proc.stdin.write(json.dumps({"tool": tool, "args": args or {}}) + "\n")

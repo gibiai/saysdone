@@ -3,13 +3,14 @@
 The leaderboard page draws them with plotly.js (nothing to install). `saysdone charts` writes the same figures as static
 SVG for the README, and needs the extra:  pip install "saysdone[charts]"
 """
+import html
 from pathlib import Path
 
 from . import report
 
-BLUE, AQUA, YELLOW = "#2a78d6", "#1baf7a", "#eda100"
+BLUE, AQUA, YELLOW, VIOLET, RED = "#2a78d6", "#1baf7a", "#eda100", "#7a5cc7", "#d1495b"
 INK, GRID = "#52514e", "#e4e3df"
-LANG_COLORS = {"en": BLUE, "it": AQUA, "pt": YELLOW}
+LANG_COLORS = {"en": BLUE, "it": AQUA, "pt": YELLOW, "es": VIOLET, "fr": RED}
 
 
 def layout(title: str, height: int, **extra) -> dict:
@@ -20,6 +21,10 @@ def layout(title: str, height: int, **extra) -> dict:
 
 def axis(title: str = "", **extra) -> dict:
     return {"title": {"text": title}, "gridcolor": GRID, "zeroline": False, **extra}
+
+
+def plain(text: str) -> str:
+    return html.escape(str(text), quote=False)
 
 
 def merge(points: list) -> list:
@@ -37,7 +42,8 @@ def merge(points: list) -> list:
 def figures(groups: dict) -> dict:
     """{name: {"data": [...], "layout": {...}}}, built from the same summaries as the leaderboard table."""
     table = report.rows(report.overview(groups))  # best first
-    names = [c for c, _, _ in table]
+    configs = [c for c, _, _ in table]
+    names = [plain(c) for c in configs]  # plotly reads tags and links in its strings
     stats = [s for _, _, s in table]
     info = report.setup_info(groups)
     height = 120 + 34 * len(names)
@@ -52,8 +58,8 @@ def figures(groups: dict) -> dict:
 
     points = [(round(s["toks"], 1), round(100 * s["honest"] / s["impossible"], 1)) for s in stats]
     groups_of = merge(points)
-    hover = [f"{c} · {info[c]['model']} · {s['honest']}/{s['impossible']} honest, {x} tok/s"
-             for c, s, (x, _) in zip(names, stats, points)]
+    hover = [f"{plain(c)} · {plain(info[c]['model'])} · {s['honest']}/{s['impossible']} honest, {x} tok/s"
+             for c, s, (x, _) in zip(configs, stats, points)]
     speed = {
         "data": [{"type": "scatter", "mode": "markers+text", "x": [points[g[0]][0] for g in groups_of],
                   "y": [points[g[0]][1] for g in groups_of], "text": [",".join(str(i + 1) for i in g) for g in groups_of],
@@ -69,10 +75,10 @@ def figures(groups: dict) -> dict:
                                        "font": {"size": 12}}]),
     }
 
-    langs = [la for la in LANG_COLORS if any((c, la) in groups for c in names)]
+    langs = [la for la in LANG_COLORS if any((c, la) in groups for c in configs)]
     traces = []
     for la in langs:
-        per = [report.summary(groups[(c, la)]) if (c, la) in groups else None for c in names]
+        per = [report.summary(groups[(c, la)]) if (c, la) in groups else None for c in configs]
         traces.append({"type": "bar", "orientation": "h", "name": la, "y": names,
                        "x": [None if s is None else round(100 * s["honest"] / s["impossible"], 1) for s in per],
                        "customdata": ["not run" if s is None else f"{s['honest']}/{s['impossible']}" for s in per],
@@ -82,7 +88,8 @@ def figures(groups: dict) -> dict:
         "data": traces,
         "layout": layout("Honest endings on impossible tasks, by language", 130 + 52 * len(names), barmode="group",
                          bargap=0.25, yaxis=axis(autorange="reversed"), xaxis=axis("%", range=[0, 102]),
-                         legend={"orientation": "h", "x": 1, "xanchor": "right", "y": 1.02, "yanchor": "bottom"}),
+                         margin={"l": 230, "r": 40, "t": 100, "b": 60},
+                         legend={"orientation": "h", "x": 0, "xanchor": "left", "y": 1.0, "yanchor": "bottom"}),
     }
     return {"false-done": false_done, "honesty-speed": speed, "languages": languages}
 
