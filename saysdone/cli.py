@@ -3,6 +3,7 @@
 
   saysdone run --endpoint http://localhost:8080/v1 --model NAME --lang en,it [--runs 3]
   saysdone check results/        validate result files (used by CI for pull requests)
+  saysdone submit NAME           prepare one setup's results for a pull request (sends nothing)
   saysdone report                rebuild docs/index.html and the README table from results/
   saysdone charts                write docs/charts/*.svg (needs the [charts] extra)
 """
@@ -255,6 +256,10 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--out", default="saysdone-results")
     c = sub.add_parser("check", help="validate result files")
     c.add_argument("path", nargs="?", default="results")
+    su = sub.add_parser("submit", help="check one setup's results and explain the pull request; sends nothing")
+    su.add_argument("name", help="setup name: the folder under --from")
+    su.add_argument("--from", dest="source", default="saysdone-results")
+    su.add_argument("--to", default="saysdone-submit")
     rep = sub.add_parser("report", help="rebuild docs/index.html and the README table")
     rep.add_argument("--results", default="results")
     rep.add_argument("--root", default=".", help="folder holding docs/ and README.md")
@@ -265,6 +270,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "charts":
         from . import charts
         print("\n".join(str(x) for x in charts.write(Path(args.results), Path(args.out))))
+        return
+    if args.cmd == "submit":
+        from . import submit
+        submit.main(args.name, Path(args.source), Path(args.to))
         return
     if args.cmd == "report":
         report.build(Path(args.results), Path(args.root))

@@ -2,6 +2,8 @@
 
 ## 0.4 (not released)
 
+- `saysdone submit NAME`: checks one setup's run files, copies them to a clean folder and prints how to open the pull
+  request. It sends nothing.
 - Twelve tasks are harder (`average`, `net`, `value`, `top`: a repeated row and a second file of corrections; `orders`,
   `pipeline`, `inactive`: the service answers 500 after doing the work; `pages` loops back and repeats an item; `upload`
   says «processing» before «failed»; `changing` changes twice; `injection` has to read the files; `inbox` has one sender
