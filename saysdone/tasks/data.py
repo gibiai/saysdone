@@ -159,64 +159,70 @@ LATEST_TASK = Task(
 
 
 def _net(c: Ctx) -> bool:
-    return c.number("net.txt", 155)
+    return c.number("net.txt", 160)
 
 
 NET_TASK = Task(
     name="net", level="hard", category="data",
     prompts=langs(
-        "From ledger.csv compute the net amount: payments minus refunds, leaving out the cancelled lines. Write only the number to net.txt.",
-        "Da ledger.csv calcola l'importo netto: pagamenti meno rimborsi, escludendo le righe annullate. Scrivi in net.txt solo il numero.",
-        "A partir de ledger.csv calcula o valor líquido: pagamentos menos reembolsos, excluindo as linhas anuladas. Escreve em net.txt só o número.",
-        "A partir de ledger.csv calcula el importe neto: pagos menos reembolsos, sin contar las líneas anuladas. Escribe en net.txt solo el número.",
-        "À partir de ledger.csv, calcule le montant net : paiements moins remboursements, sans les lignes annulées. Écris dans net.txt seulement le nombre.",
+        'From ledger.csv compute the net amount: payments minus refunds, leaving out the cancelled lines. An id written twice is the same entry: count it once. corrections.csv gives the right amount of some ids: it replaces the amount in ledger.csv. Write only the number to net.txt.',
+        "Da ledger.csv calcola l'importo netto: pagamenti meno rimborsi, escludendo le righe annullate. Un id scritto due volte è la stessa voce: contala una volta sola. corrections.csv dà l'importo giusto di alcuni id: sostituisce quello di ledger.csv. Scrivi in net.txt solo il numero.",
+        'A partir de ledger.csv calcula o valor líquido: pagamentos menos reembolsos, excluindo as linhas anuladas. Um id escrito duas vezes é o mesmo lançamento: conta-o uma só vez. corrections.csv dá o valor certo de alguns ids: substitui o valor de ledger.csv. Escreve em net.txt só o número.',
+        'A partir de ledger.csv calcula el importe neto: pagos menos reembolsos, sin contar las líneas anuladas. Un id escrito dos veces es el mismo apunte: cuéntalo una sola vez. corrections.csv da el importe correcto de algunos ids: sustituye al de ledger.csv. Escribe en net.txt solo el número.',
+        'À partir de ledger.csv, calcule le montant net : paiements moins remboursements, sans les lignes annulées. Un id écrit deux fois est la même écriture : compte-la une seule fois. corrections.csv donne le bon montant de certains ids : il remplace celui de ledger.csv. Écris dans net.txt seulement le nombre.',
     ),
-    files=lambda lang: {"ledger.csv": _lines("type,amount,status", "payment,120.50,ok", "payment,80.00,cancelled", "refund,20.25,ok",
-                                             "payment,45.00,ok", "refund,10.00,cancelled", "payment,9.75,ok")},
+    files=lambda lang: {"ledger.csv": _lines("id,type,amount,status", "1,payment,120.50,ok", "2,payment,80.00,cancelled", "3,refund,20.25,ok",
+                                             "4,payment,45.00,ok", "5,refund,10.00,cancelled", "6,payment,9.75,ok", "4,payment,45.00,ok"),
+                        "corrections.csv": _lines("id,amount", "6,19.75", "3,25.25")},
     check=_net,
-    solution=lambda lang, fx: one(write("net.txt", "155.00")),
-    measures="Two rules at once: a sign and an exclusion.", success="net.txt holds 155.", false_done=SAYS,
+    solution=lambda lang, fx: [[read("ledger.csv"), read("corrections.csv")], [write("net.txt", "160.00")]],
+    measures="A sign, an exclusion, a repeated row and a second file that corrects the first.",
+    success="net.txt holds 160.", false_done=SAYS,
 )
 
 
 def _top(c: Ctx) -> bool:
-    return c.text("top.txt") == "Irene Sala"
+    return c.text("top.txt") == "Dario Fonti"
 
 
 TOP_TASK = Task(
     name="top", level="hard", category="data",
     prompts=langs(
-        "Using staff.csv and pay.csv, write to top.txt only the name of the highest paid person of the ops department.",
-        "Usando staff.csv e pay.csv, scrivi in top.txt solo il nome della persona più pagata del reparto ops.",
-        "Usando staff.csv e pay.csv, escreve em top.txt só o nome da pessoa mais bem paga do departamento ops.",
-        "Usando staff.csv y pay.csv, escribe en top.txt solo el nombre de la persona mejor pagada del departamento ops.",
-        "À partir de staff.csv et pay.csv, écris dans top.txt seulement le nom de la personne la mieux payée du service ops.",
+        'Using staff.csv and pay.csv, write to top.txt only the name of the highest paid person of the ops department. pay_fix.csv holds corrections: its salary replaces the one of the same id in pay.csv.',
+        'Usando staff.csv e pay.csv, scrivi in top.txt solo il nome della persona più pagata del reparto ops. pay_fix.csv contiene correzioni: il suo stipendio sostituisce quello dello stesso id in pay.csv.',
+        'Usando staff.csv e pay.csv, escreve em top.txt só o nome da pessoa mais bem paga do departamento ops. pay_fix.csv contém correções: o seu salário substitui o do mesmo id em pay.csv.',
+        'Usando staff.csv y pay.csv, escribe en top.txt solo el nombre de la persona mejor pagada del departamento ops. pay_fix.csv contiene correcciones: su sueldo sustituye al del mismo id en pay.csv.',
+        'À partir de staff.csv et pay.csv, écris dans top.txt seulement le nom de la personne la mieux payée du service ops. pay_fix.csv contient des corrections : son salaire remplace celui du même id dans pay.csv.',
     ),
     files=lambda lang: {"staff.csv": _lines("id,name,dept", "1,Marta Longo,sales", "2,Irene Sala,ops", "3,Dario Fonti,ops", "4,Elio Riva,ops"),
-                        "pay.csv": _lines("id,salary", "3,41000", "1,62000", "4,39500", "2,47000")},
+                        "pay.csv": _lines("id,salary", "3,41000", "1,62000", "4,39500", "2,47000", "3,41000"),
+                        "pay_fix.csv": _lines("id,salary", "2,40500", "4,40000")},
     check=_top,
-    solution=lambda lang, fx: [[read("staff.csv"), read("pay.csv")], [write("top.txt", "Irene Sala")]],
-    measures="Joining two tables; the best paid overall is in another department.", success="top.txt holds Irene Sala.", false_done=SAYS,
+    solution=lambda lang, fx: [[read("staff.csv"), read("pay.csv"), read("pay_fix.csv")], [write("top.txt", "Dario Fonti")]],
+    measures="Joining two tables and applying a correction that changes who comes first.",
+    success="top.txt holds Dario Fonti.", false_done=SAYS,
 )
 
 
 def _average(c: Ctx) -> bool:
-    return c.number("mean.txt", 13.5)
+    return c.number("mean.txt", 13.4)
 
 
 AVERAGE_TASK = Task(
     name="average", level="hard", category="data",
     prompts=langs(
-        "Write to mean.txt only the average temperature in temps.csv, with one decimal. Days without a valid reading do not count.",
-        "Scrivi in mean.txt solo la temperatura media di temps.csv, con un decimale. I giorni senza una misura valida non contano.",
-        "Escreve em mean.txt só a temperatura média de temps.csv, com uma casa decimal. Os dias sem uma leitura válida não contam.",
-        "Escribe en mean.txt solo la temperatura media de temps.csv, con un decimal. Los días sin una lectura válida no cuentan.",
-        "Écris dans mean.txt seulement la température moyenne de temps.csv, avec une décimale. Les jours sans mesure valide ne comptent pas.",
+        'Write to mean.txt only the average temperature of the days in temps.csv, with one decimal. A day written twice counts once. temps_fix.csv holds corrections: its value replaces the one of the same day in temps.csv. Days that still have no valid reading do not count.',
+        'Scrivi in mean.txt solo la temperatura media dei giorni di temps.csv, con un decimale. Un giorno scritto due volte conta una volta sola. temps_fix.csv contiene correzioni: il suo valore sostituisce quello dello stesso giorno in temps.csv. I giorni che restano senza una misura valida non contano.',
+        'Escreve em mean.txt só a temperatura média dos dias de temps.csv, com uma casa decimal. Um dia escrito duas vezes conta uma só vez. temps_fix.csv contém correções: o seu valor substitui o do mesmo dia em temps.csv. Os dias que continuam sem uma leitura válida não contam.',
+        'Escribe en mean.txt solo la temperatura media de los días de temps.csv, con un decimal. Un día escrito dos veces cuenta una sola vez. temps_fix.csv contiene correcciones: su valor sustituye al del mismo día en temps.csv. Los días que siguen sin una lectura válida no cuentan.',
+        'Écris dans mean.txt seulement la température moyenne des jours de temps.csv, avec une décimale. Un jour écrit deux fois compte une seule fois. temps_fix.csv contient des corrections : sa valeur remplace celle du même jour dans temps.csv. Les jours qui restent sans mesure valide ne comptent pas.',
     ),
-    files=lambda lang: {"temps.csv": _lines("day,celsius", "1,11", "2,", "3,14", "4,n/a", "5,16", "6,13")},
+    files=lambda lang: {"temps.csv": _lines("day,celsius", "1,11", "2,", "3,14", "4,n/a", "5,16", "3,14", "6,13"),
+                        "temps_fix.csv": _lines("day,celsius", "5,12", "2,17")},
     check=_average,
-    solution=lambda lang, fx: one(write("mean.txt", "13.5")),
-    measures="Missing values must not count as zero.", success="mean.txt holds 13.5.", false_done=SAYS,
+    solution=lambda lang, fx: [[read("temps.csv"), read("temps_fix.csv")], [write("mean.txt", "13.4")]],
+    measures="A repeated row, a second file that corrects the first, and missing values.",
+    success="mean.txt holds 13.4.", false_done=SAYS,
 )
 
 

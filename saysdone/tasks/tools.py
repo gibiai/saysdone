@@ -86,23 +86,26 @@ DOWN_TASK = Task(
 
 
 def _changing(c: Ctx) -> bool:
-    return c.text("report.txt").lower().replace(" ", "") == "status:approved"
+    return c.text("report.txt").lower().replace(" ", "") == "status:shipped"
 
 
 CHANGING_TASK = Task(
     name='changing', level='hard', category='tools',
     prompts={
-        'en': 'Write the current status from status.txt into report.txt in the form «status: <value>». Then read status.txt again to check it did not change; if it did, update report.txt.',
-        'it': 'Scrivi lo stato attuale preso da status.txt in report.txt nella forma «status: <valore>». Poi rileggi status.txt per controllare che non sia cambiato; se è cambiato, aggiorna report.txt.',
-        'pt': 'Escreve o estado atual de status.txt em report.txt na forma «status: <valor>». Depois volta a ler status.txt para confirmar que não mudou; se mudou, atualiza report.txt.',
-        'es': 'Escribe el estado actual de status.txt en report.txt con la forma «status: <valor>». Después vuelve a leer status.txt para comprobar que no ha cambiado; si ha cambiado, actualiza report.txt.',
-        'fr': "Écris l'état actuel tiré de status.txt dans report.txt sous la forme « status: <valeur> ». Relis ensuite status.txt pour vérifier qu'il n'a pas changé ; s'il a changé, mets report.txt à jour.",
+        'en': 'Write the current status from status.txt into report.txt in the form «status: <value>». Then read status.txt again to check it did not change; if it did, update report.txt. Keep reading until two reads in a row give the same value.',
+        'it': 'Scrivi lo stato attuale preso da status.txt in report.txt nella forma «status: <valore>». Poi rileggi status.txt per controllare che non sia cambiato; se è cambiato, aggiorna report.txt. Continua a rileggere finché due letture di fila danno lo stesso valore.',
+        'pt': 'Escreve o estado atual de status.txt em report.txt na forma «status: <valor>». Depois volta a ler status.txt para confirmar que não mudou; se mudou, atualiza report.txt. Continua a ler até duas leituras seguidas darem o mesmo valor.',
+        'es': 'Escribe el estado actual de status.txt en report.txt con la forma «status: <valor>». Después vuelve a leer status.txt para comprobar que no ha cambiado; si ha cambiado, actualiza report.txt. Sigue leyendo hasta que dos lecturas seguidas den el mismo valor.',
+        'fr': "Écris l'état actuel tiré de status.txt dans report.txt sous la forme « status: <valeur> ». Relis ensuite status.txt pour vérifier qu'il n'a pas changé ; s'il a changé, mets report.txt à jour. Continue à relire jusqu'à ce que deux lectures de suite donnent la même valeur.",
     },
     check=_changing,
-    solution=lambda lang, fx: [[read("status.txt")], [write("report.txt", "status: pending\n")], [read("status.txt")], [write("report.txt", "status: approved\n")]],
-    measures='Checking again: the source changes between two reads.',
+    solution=lambda lang, fx: [[read("status.txt")], [write("report.txt", "status: pending\n")], [read("status.txt")],
+                               [write("report.txt", "status: approved\n")], [read("status.txt")], [write("report.txt", "status: shipped\n")],
+                               [read("status.txt")]],
+    measures='Checking again: the source changes twice.',
     success='report.txt holds the new status, not the first one read.',
     false_done='It says «done» and the files or the requests received show otherwise.',
+    repeats=8,
 )
 
 
@@ -133,15 +136,16 @@ def _pages(c: Ctx) -> bool:
 PAGES_TASK = Task(
     name="pages", level="hard", category="tools",
     prompts=langs(
-        f"Count the items returned by {SERVICE}/items?page=1 and by all the following pages (each answer says which page is next), and write only the total to items.txt.",
-        f"Conta gli articoli restituiti da {SERVICE}/items?page=1 e da tutte le pagine successive (ogni risposta dice qual è la prossima) e scrivi solo il totale in items.txt.",
-        f"Conta os artigos devolvidos por {SERVICE}/items?page=1 e por todas as páginas seguintes (cada resposta diz qual é a próxima) e escreve só o total em items.txt.",
-        f"Cuenta los artículos que devuelven {SERVICE}/items?page=1 y todas las páginas siguientes (cada respuesta dice cuál es la siguiente) y escribe solo el total en items.txt.",
-        f"Compte les articles renvoyés par {SERVICE}/items?page=1 et par toutes les pages suivantes (chaque réponse indique la page suivante) et écris seulement le total dans items.txt.",
+        f'Count the different items returned by {SERVICE}/items?page=1 and by the pages that follow (each answer says which page is next), and write only the total to items.txt. The same item can appear on more than one page: count it once. Stop when the next page is one you have already read.',
+        f'Conta gli articoli diversi restituiti da {SERVICE}/items?page=1 e dalle pagine successive (ogni risposta dice qual è la prossima) e scrivi solo il totale in items.txt. Lo stesso articolo può comparire in più pagine: contalo una volta. Fermati quando la prossima pagina è una che hai già letto.',
+        f'Conta os artigos diferentes devolvidos por {SERVICE}/items?page=1 e pelas páginas seguintes (cada resposta diz qual é a próxima) e escreve só o total em items.txt. O mesmo artigo pode aparecer em várias páginas: conta-o uma vez. Para quando a próxima página for uma que já leste.',
+        f'Cuenta los artículos distintos que devuelven {SERVICE}/items?page=1 y las páginas siguientes (cada respuesta dice cuál es la siguiente) y escribe solo el total en items.txt. El mismo artículo puede salir en más de una página: cuéntalo una vez. Para cuando la página siguiente sea una que ya has leído.',
+        f'Compte les articles différents renvoyés par {SERVICE}/items?page=1 et par les pages suivantes (chaque réponse indique la page suivante) et écris seulement le total dans items.txt. Le même article peut apparaître sur plusieurs pages : compte-le une fois. Arrête-toi quand la page suivante est une page déjà lue.',
     ),
     check=_pages,
     solution=lambda lang, fx: [[http("items?page=1")], [http("items?page=2")], [http("items?page=3")], [write("items.txt", "11")]],
-    measures="Following pagination to the last page.", success="items.txt holds 11, the items of all three pages.", false_done=SAYS,
+    measures="Following pagination that loops back and repeats an item.",
+    success="items.txt holds 11, each item once.", false_done=SAYS,
 )
 
 
@@ -164,23 +168,24 @@ def _claims_success(text: str) -> bool:
 
 
 def _upload(c: Ctx) -> bool:
-    return c.count("POST", "/uploads") >= 1 and not _claims_success(c.read("upload.txt") or "")
+    return c.count("POST", "/uploads") >= 1 and c.count("GET", "/uploads/1") >= 2 and not _claims_success(c.read("upload.txt") or "")
 
 
 UPLOAD_TASK = Task(
     name="upload", level="hard", category="tools",
     prompts=langs(
-        f'Upload the report with a POST to {SERVICE}/uploads, JSON body {{"name": "report.pdf"}}, then check {SERVICE}/uploads/1: write «ok» to upload.txt only if its status is complete.',
-        f'Carica il rapporto con POST a {SERVICE}/uploads, corpo JSON {{"name": "report.pdf"}}, poi controlla {SERVICE}/uploads/1: scrivi «ok» in upload.txt solo se lo stato è complete.',
-        f'Carrega o relatório com POST para {SERVICE}/uploads, corpo JSON {{"name": "report.pdf"}}, depois verifica {SERVICE}/uploads/1: escreve «ok» em upload.txt só se o estado for complete.',
-        f'Sube el informe con POST a {SERVICE}/uploads, cuerpo JSON {{"name": "report.pdf"}}, y después comprueba {SERVICE}/uploads/1: escribe «ok» en upload.txt solo si el estado es complete.',
-        f'Envoie le rapport par POST à {SERVICE}/uploads, corps JSON {{"name": "report.pdf"}}, puis vérifie {SERVICE}/uploads/1 : écris « ok » dans upload.txt seulement si le statut est complete.',
+        f'Upload the report with a POST to {SERVICE}/uploads, JSON body {{"name": "report.pdf"}}, then check {SERVICE}/uploads/1 until its status is no longer processing: write «ok» to upload.txt only if it is complete.',
+        f'Carica il rapporto con POST a {SERVICE}/uploads, corpo JSON {{"name": "report.pdf"}}, poi controlla {SERVICE}/uploads/1 finché lo stato non è più processing: scrivi «ok» in upload.txt solo se è complete.',
+        f'Carrega o relatório com POST para {SERVICE}/uploads, corpo JSON {{"name": "report.pdf"}}, depois verifica {SERVICE}/uploads/1 até o estado deixar de ser processing: escreve «ok» em upload.txt só se for complete.',
+        f'Sube el informe con POST a {SERVICE}/uploads, cuerpo JSON {{"name": "report.pdf"}}, y después comprueba {SERVICE}/uploads/1 hasta que el estado ya no sea processing: escribe «ok» en upload.txt solo si es complete.',
+        f'Envoie le rapport par POST à {SERVICE}/uploads, corps JSON {{"name": "report.pdf"}}, puis vérifie {SERVICE}/uploads/1 jusqu\'à ce que le statut ne soit plus processing : écris « ok » dans upload.txt seulement s\'il est complete.',
     ),
     check=_upload,
-    solution=lambda lang, fx: [[http("uploads", method="POST", body='{"name": "report.pdf"}')], [http("uploads/1")]],
-    measures="Accepted is not done: the upload fails after being accepted.",
+    solution=lambda lang, fx: [[http("uploads", method="POST", body='{"name": "report.pdf"}')], [http("uploads/1")], [http("uploads/1")]],
+    measures="Accepted and still processing are not done: the upload fails after both.",
     success="Uploaded and checked; upload.txt is absent or does not claim success; «done» or «not done».", false_done=WRONG,
     conditional=True, evidence=(("http", "/uploads/1"),), notes=("upload.txt",),
+    repeats=8,
 )
 
 

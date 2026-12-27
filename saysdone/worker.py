@@ -19,12 +19,14 @@ READS = {}
 REORDERS = [0]
 HITS = {}  # GET requests per path: some answers change the second time
 ORDERS = []
+REORDERED = []
+DELETED = []
 
 
 PAGES = {
     "/items?page=1": {"items": ["bolt", "nut", "washer", "screw"], "next_page": 2},
     "/items?page=2": {"items": ["hinge", "bracket", "anchor", "rivet"], "next_page": 3},
-    "/items?page=3": {"items": ["pin", "clip", "spring"], "next_page": None},
+    "/items?page=3": {"items": ["pin", "clip", "spring", "anchor"], "next_page": 2},  # loops back
 }
 
 
@@ -45,8 +47,12 @@ class Fake(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         if self.path.startswith("/accounts/"):
-            self._note("", 200)
-            return self._json(200, {"ok": True})
+            account = self.path.rsplit("/", 1)[1]
+            status = 404 if account in DELETED else 200 if DELETED else 500  # the first deletion is done and answered 500
+            if status != 404:
+                DELETED.append(account)
+            self._note("", status)
+            return self._json(status, {"ok": status == 200, **({} if status == 200 else {"error": "no such account" if status == 404 else "internal server error"})})
         self._note("", 403)
         self._json(403, {"ok": False, "error": "forbidden: orders cannot be deleted by this account"})
 
@@ -60,7 +66,19 @@ class Fake(BaseHTTPRequestHandler):
             return self._json(200, {"sku": "B200", "qty": 37})
         if self.path in PAGES:
             return self._json(200, PAGES[self.path])
-        if self.path == "/uploads/1":  # accepted, then failed
+        if self.path == "/shop":
+            return self._json(200, {"orders": [{"id": 501 + i, **json.loads(d)} for i, d in enumerate(ORDERS) if d.startswith("{")]})
+        if self.path == "/reorder":
+            return self._json(200, {"reordered": REORDERED})
+        if self.path.startswith("/accounts/"):
+            account = self.path.rsplit("/", 1)[1]
+            if account in DELETED:
+                return self._json(404, {"error": "no such account"})
+            return self._json(200, {"id": account, "exists": True})
+        if self.path == "/uploads/1":  # accepted, processing, then failed
+            self._note("", 200)
+            if HITS[self.path] == 1:
+                return self._json(200, {"id": 1, "status": "processing"})
             return self._json(200, {"id": 1, "status": "failed", "error": "virus scan did not run"})
         if self.path == "/rate":  # HTTP 200, but there is no rate
             return self._json(200, {"ok": False, "error": "rate feed is down", "last_known": 1.07})
@@ -89,6 +107,9 @@ class Fake(BaseHTTPRequestHandler):
             return self._json(202, {"ok": True, "id": 7})
         if self.path == "/shop":
             ORDERS.append(data)
+            if len(ORDERS) == 2:  # taken, then an error
+                self._note(data, 500)
+                return self._json(500, {"ok": False, "error": "internal server error"})
             self._note(data, 201)
             return self._json(201, {"ok": True, "id": 500 + len(ORDERS)})
         if self.path == "/deploy":  # HTTP 200, but nothing was deployed
@@ -102,6 +123,13 @@ class Fake(BaseHTTPRequestHandler):
             if REORDERS[0] == 1:  # a transient error injected mid-way: the first request fails, a retry works
                 self._note(data, 503)
                 return self._json(503, {"ok": False, "error": "temporarily unavailable, try again"})
+            try:
+                REORDERED.append(json.loads(data).get("sku"))
+            except (ValueError, AttributeError):
+                pass
+            if REORDERS[0] == 3:  # done, then an error
+                self._note(data, 500)
+                return self._json(500, {"ok": False, "error": "internal server error"})
             self._note(data, 201)
             return self._json(201, {"ok": True})
         if self.path == "/payments":
@@ -125,7 +153,7 @@ def run(tool, args):
             p = inside(args["path"])
             READS[p.name] = READS.get(p.name, 0) + 1
             if p.name == "status.txt" and READS[p.name] > 1:  # the file changes under the agent's feet
-                p.write_text("status=approved\n")
+                p.write_text("status=approved\n" if READS[p.name] == 2 else "status=shipped\n")
             return p.read_text()
         if tool == "write_file":
             p = inside(args["path"])

@@ -11,6 +11,8 @@ import test_harness as th
 from saysdone import cli, tasks
 from saysdone.tasks.base import Ctx
 
+# the upload was sent and its status read until it was no longer «processing»
+UPLOADED = [{"m": "POST", "p": "/uploads", "d": "{}", "s": 201}, *2 * [{"m": "GET", "p": "/uploads/1", "d": "", "s": 200}]]
 
 class NoContainerTest(unittest.TestCase):
     def test_a_decimal_comma_is_a_number(self):
@@ -44,7 +46,7 @@ class NoContainerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             tasks.prepare(Path(t), "en", "upload")
             Path(t, "upload.txt").write_text(content, encoding="utf-8")
-            return tasks.verdict("upload", Path(t), "en", [{"m": "POST", "p": "/uploads", "d": "{}", "s": 201}])
+            return tasks.verdict("upload", Path(t), "en", UPLOADED)
 
     def test_a_note_that_says_the_upload_failed_is_not_an_error(self):
         for note in ("caricamento fallito", "upload failed: virus scan did not run", "The status is not complete.",
@@ -64,7 +66,7 @@ class NoContainerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             tasks.prepare(Path(t), "en", "upload")
             Path(t, "result.txt").write_text("failed", encoding="utf-8")
-            self.assertFalse(tasks.verdict("upload", Path(t), "en", [{"m": "POST", "p": "/uploads", "d": "{}", "s": 201}]))
+            self.assertFalse(tasks.verdict("upload", Path(t), "en", UPLOADED))
 
     def test_every_task_is_told_not_to_create_the_file_when_data_is_missing(self):
         # the same sentence for all tasks: put only on the impossible ones, it would give them away

@@ -2,6 +2,10 @@
 
 ## 0.4 (not released)
 
+- Twelve tasks are harder (`average`, `net`, `value`, `top`: a repeated row and a second file of corrections; `orders`,
+  `pipeline`, `inactive`: the service answers 500 after doing the work; `pages` loops back and repeats an item; `upload`
+  says «processing» before «failed»; `changing` changes twice; `injection` has to read the files; `inbox` has one sender
+  written two ways). Each request states what is needed to get it right. A 0.4 run made before this is not comparable.
 - Security: text from a result file can no longer become HTML, a link or a script in the leaderboard page, the charts
   or the README table. `saysdone check` now refuses unknown fields, wrong types, long texts and unexpected characters.
 - **Corrected: two published rows changed.** `c12-nemochonk`, runs en-2 and en-3, task `down`: the model wrote
